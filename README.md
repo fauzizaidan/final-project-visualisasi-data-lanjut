@@ -1,0 +1,77 @@
+# Harga Bahan Pokok Jawa Timur
+
+Aplikasi visualisasi interaktif Final Project Visualisasi Data Lanjut
+(CAK7AGB4), Magister Informatika, Telkom University.
+
+Pengguna sasaran: analis pemantauan harga di Dinas Perindustrian dan
+Perdagangan Jawa Timur yang menentukan kabupaten/kota prioritas operasi
+pasar dan sidak harga.
+
+Sumber data: Siskaperbapo Jawa Timur,
+https://siskaperbapo.jatimprov.go.id/harga-komoditas
+Data diambil 17 Desember 2026 untuk 1 Januari 2025 sampai
+17 Desember 2026: 10 komoditas pangan utama, 121 pasar,
+38 kabupaten/kota. Harga kabupaten/kota adalah median harga pasar
+pelapor di wilayah itu, hitungan sendiri dari data pasar.
+Kenaikan 30 hari memakai harga provinsi resmi dari situs.
+Aplikasi memakai snapshot ini; perbarui dengan skrip di bawah.
+
+## Menjalankan
+
+    pip install -r requirements.txt
+    streamlit run app.py
+
+Aplikasi membaca `data/harian.parquet` dan `data/provinsi.parquet`
+lewat path relatif, jadi tidak membutuhkan koneksi ke Google Drive.
+
+## Menyiapkan data
+
+Letakkan `siskaperbapo_kabkota_harian.csv` atau
+`hasil_olahan_siskaperbapo.zip` di folder proyek, lalu jalankan:
+
+    python prep.py                    # lokal dulu, lalu Drive
+    python prep.py --source relative  # paksa berkas lokal
+    python prep.py --source drive     # paksa unduh dari Drive
+
+Skrip pengambilan dan pengolahan data mentah: `GetSiskaperbapo.py` dan
+`OlahSiskaperbapo.py`.
+
+## Lima pertanyaan yang dijawab aplikasi
+
+1. Ikhtisar: Pada tanggal terakhir dataset, komoditas pangan utama apa yang kenaikan harga provinsi resminya terbesar dibanding 30 hari sebelumnya, dan berapa persen kenaikannya?
+2. Perbandingan: Pada tanggal terakhir dataset, apakah harga cabai rawit merah di kabupaten/kota yang dipilih lebih tinggi daripada median 38 kabupaten/kota, dan berapa persen selisihnya?
+3. Tren: Kabupaten/kota mana saja yang median mingguan harga telur ayam rasnya naik tiga minggu berturut-turut pada tiga minggu terakhir dataset?
+4. Hubungan: Pada tanggal terakhir dataset, apakah kabupaten/kota dengan harga beras medium di atas median provinsi cenderung juga memiliki harga minyak goreng curah di atas median provinsi? Tampilkan jumlah kabupaten/kota pada tiap kelompok.
+5. Rincian: Pada tanggal apa saja dalam 30 hari terakhir dataset harga cabai rawit merah di kabupaten/kota yang dipilih melewati 120% median 38 kabupaten/kota pada hari yang sama, beserta harga dan indeksnya?
+
+## Cara membaca aplikasi
+
+Satu state bersama (daerah dan komoditas) menggerakkan semua panel. Klik
+batang peringkat, baris daftar telur, atau titik scatter mengganti state;
+panel tempat seleksi dibuat tidak menyaring dirinya sendiri. Strip kondisi
+aktif selalu terlihat, reset kembali ke keadaan awal (Kabupaten Lumajang,
+Cabe Rawit Merah), dan state terbaca dari URL. Ukuran bawaan adalah indeks
+terhadap median daerah yang melapor (median = 100) dan persen perubahan;
+nilai rupiah tampil di judul dan tooltip.
+
+## Verifikasi
+
+`tests/verifikasi.py` memeriksa kelima jawaban terdaftar terhadap data parquet dan mengukur waktu muat pertama serta kedua. Jalankan dengan `python tests/verifikasi.py` dari folder proyek.
+
+## Uji manual
+
+Buka aplikasi, lalu klik satu batang komoditas, satu batang daerah, satu baris daftar telur, dan satu titik scatter. Periksa strip kondisi aktif berubah mengikuti tiap klik. Tekan Reset dan periksa keadaan awal Kabupaten Lumajang dan Cabe Rawit Merah kembali.
+
+## Memperbarui data
+
+Jalankan `GetSiskaperbapo.py` dan `OlahSiskaperbapo.py` untuk data baru,
+letakkan hasilnya di folder proyek, lalu jalankan
+`python prep.py --source relative`. Angka di `tests/verifikasi.py`
+berlaku untuk snapshot 17 Desember 2026 dan perlu disesuaikan setelah data
+diperbarui.
+
+## Sumber dan penggunaan data
+
+Data bersumber dari Siskaperbapo Jawa Timur dan dipakai untuk keperluan
+akademik dengan menyebut sumbernya. Ketentuan penggunaan data mengikuti
+situs sumber.
