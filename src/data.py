@@ -26,7 +26,7 @@ def kenaikan_30_hari(prov):
     tabel = prov.pivot_table(index="tanggal", columns="komoditas", values="harga").sort_index()
     akhir = tabel.index.max()
     # asof: bila tanggal pembanding kosong, pakai harga terakhir sebelumnya
-    lama = tabel.ffill().asof(akhir - pd.Timedelta(days=30))
+    lama = tabel.ffill().asof(akhir - pd.DateOffset(days=30))
     hasil = pd.DataFrame({"sebelum": lama, "kini": tabel.loc[akhir]})
     hasil["persen"] = (hasil["kini"] / hasil["sebelum"] - 1) * 100
     return hasil.dropna().sort_values("persen", ascending=False)

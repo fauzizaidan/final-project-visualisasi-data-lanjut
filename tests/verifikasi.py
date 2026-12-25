@@ -1,12 +1,23 @@
 """Verifikasi kelima jawaban terdaftar terhadap data parquet proyek."""
+import logging
 import os
 os.environ["STREAMLIT_LOGGER_LEVEL"] = "error"
+logging.getLogger("streamlit").setLevel(logging.ERROR)
 import sys
 import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import pandas as pd
+import streamlit  # noqa: F401  (impor dulu agar level logger bisa diturunkan)
+from streamlit import config as _st_config
+from streamlit import logger as _st_logger
+
+# Skrip uji berjalan di luar runtime Streamlit; warning bare mode bukan galat.
+_st_config.set_option("logger.level", "error")
+_st_config.set_option("global.showWarningOnDirectExecution", False)
+_st_logger.set_log_level("error")
+logging.getLogger("streamlit").setLevel(logging.ERROR)
 
 from src.data import AMBANG, dua_komoditas, indeks, kenaikan_30_hari, muat, naik_tiga_minggu
 
@@ -38,14 +49,14 @@ def main():
         f"P4 median ditemukan beras {tabel['Beras Medium'].median()}, minyak {tabel['Minyak Goreng Curah'].median()}"
 
     def di_atas(daerah):
-        d = cabai[(cabai.kabkota == daerah) & (cabai.tanggal >= akhir - pd.Timedelta(days=29))
+        d = cabai[(cabai.kabkota == daerah) & (cabai.tanggal >= akhir - pd.DateOffset(days=29))
                   & (cabai.indeks > AMBANG)]
         return [t.strftime("%Y-%m-%d") for t in d.tanggal]
     assert di_atas("Kabupaten Lumajang") == ["2026-11-26", "2026-11-27", "2026-11-28",
                                               "2026-11-29", "2026-11-30", "2026-12-01"], \
         f"P5 Lumajang ditemukan {di_atas('Kabupaten Lumajang')}"
     jendela_sby = cabai[(cabai.kabkota == "Kota Surabaya")
-                        & (cabai.tanggal >= akhir - pd.Timedelta(days=29))]
+                        & (cabai.tanggal >= akhir - pd.DateOffset(days=29))]
     assert di_atas("Kota Surabaya") == [] and round(jendela_sby["indeks"].max(), 2) == 103.73, \
         f"P5 Surabaya ditemukan indeks tertinggi {jendela_sby['indeks'].max():.2f}"
     print("Kelima jawaban cocok dengan isian pendaftaran.")

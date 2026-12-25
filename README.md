@@ -60,7 +60,7 @@ nilai rupiah tampil di judul dan tooltip.
 
 ## Uji manual
 
-Buka aplikasi, lalu klik satu batang komoditas, satu batang daerah, satu baris daftar telur, dan satu titik scatter. Periksa strip kondisi aktif berubah mengikuti tiap klik. Tekan Reset dan periksa keadaan awal Kabupaten Lumajang dan Cabe Rawit Merah kembali.
+Buka aplikasi, lalu klik satu batang komoditas, satu batang kabupaten/kota, satu baris daftar telur, dan satu titik scatter. Periksa strip kondisi aktif berubah mengikuti tiap klik. Klik satu baris daftar telur, ganti kabupaten/kota lewat sidebar, lalu klik baris yang sama lagi dan periksa kabupaten/kota itu terpilih kembali. Periksa pesan kosong pada Cabe Merah Keriting di Kabupaten Bangkalan dan Minyak Goreng Curah di Kota Batu. Unduh PNG tiap grafik dari toolbar Plotly dan periksa anotasi sumber, tanggal data, dan kondisi aktif terbaca di dalam gambar. Tekan Reset dan periksa keadaan awal Kabupaten Lumajang dan Cabe Rawit Merah kembali.
 
 ## Memperbarui data
 
