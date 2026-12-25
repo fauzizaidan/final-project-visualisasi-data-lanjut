@@ -75,3 +75,10 @@ diperbarui.
 Data bersumber dari Siskaperbapo Jawa Timur dan dipakai untuk keperluan
 akademik dengan menyebut sumbernya. Ketentuan penggunaan data mengikuti
 situs sumber.
+
+## Struktur modul
+
+`app.py` hanya tata letak dan pengawatan. Perhitungan ada di `src/data.py`, state di
+`src/state.py`, figur di `src/charts.py`, gaya di `src/style.py`, format angka di
+`src/format.py`, dan teks bersama di `src/konten.py`. Notebook `notebooks/01_FinalProject_VisualisasiDataLanjut_Siskaperbapo_PersiapanData.ipynb` mencatat persiapan data dan pembangunan dashboard. Notebook `notebooks/02_FinalProject_VisualisasiDataLanjut_Siskaperbapo_AnalisisVisual.ipynb` memanggil fungsi figur yang sama dengan dashboard. Pasang
+`requirements-dev.txt` untuk notebook, kendali filter, dan ekspor PNG.

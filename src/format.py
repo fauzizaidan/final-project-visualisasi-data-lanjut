@@ -12,3 +12,7 @@ def persen(nilai, tanda=True):
 
 def rupiah(nilai):
     return "Rp" + desimal(nilai, 0)
+
+
+def tanggal(nilai):
+    return nilai.strftime("%d-%m-%Y")

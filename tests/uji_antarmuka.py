@@ -77,13 +77,13 @@ def main():
     at = jalankan()
     dingin = time.perf_counter() - t0
     assert "median 38 kabupaten/kota" in at.info[0].value, at.info[0].value
-    assert at.session_state["daerah"] == "Kabupaten Lumajang"
-    assert at.session_state["komoditas"] == "Cabe Rawit Merah"
+    assert at.session_state["daerah"] == "Semua"
+    assert at.session_state["komoditas"] == "Semua"
 
     # Spesifikasi grafik: tooltip bersih, pemisah Indonesia, anotasi sumber.
     mentah = ["sebelum=", "kini=", "harga=", "median=", "n_pasar", "kabkota"]
     grafik = at.get("plotly_chart")
-    assert len(grafik) == 4, len(grafik)
+    assert len(grafik) == 8, len(grafik)  # 4 sparkline tile + 4 panel
     for elemen in grafik:
         spec = json.loads(elemen.proto.spec)
         assert spec["layout"]["separators"] == ",.", spec["layout"].get("separators")
@@ -94,13 +94,15 @@ def main():
             assert template, jejak.get("name")
             for kata in mentah:
                 assert kata not in template, (kata, template)
-    scatter = json.loads(grafik[3].proto.spec)["data"][0]
+    scatter = json.loads(grafik[7].proto.spec)["data"][0]
     assert len(scatter["x"]) == 29, len(scatter["x"])  # 37 titik, 29 posisi unik
 
     # P5: Surabaya kosong, Lumajang enam baris.
     at_sby = jalankan("Kota Surabaya", "Cabe Rawit Merah")
     assert any("di atas ambang 120%" in w for w in peringatan(at_sby)), peringatan(at_sby)
-    assert [len(d.value) for d in at.dataframe] == [22, 6]
+    assert [len(d.value) for d in at_sby.dataframe] == [22]
+    at_lum = jalankan("Kabupaten Lumajang", "Cabe Rawit Merah")
+    assert [len(d.value) for d in at_lum.dataframe] == [22, 6]
 
     # Pesan kosong tepat pada kombinasi tanpa data.
     for komoditas, daerah in [("Cabe Merah Keriting", "Kabupaten Bangkalan"),
@@ -120,15 +122,15 @@ def main():
     at = jalankan("Kota Surabaya", "Beras Medium")
     at.button[0].click().run(timeout=60)
     assert not at.exception
-    assert at.session_state["daerah"] == "Kabupaten Lumajang"
-    assert at.session_state["komoditas"] == "Cabe Rawit Merah"
+    assert at.session_state["daerah"] == "Semua"
+    assert at.session_state["komoditas"] == "Semua"
 
     uji_callback()
     t0 = time.perf_counter()
     jalankan(at=at)
     hangat = time.perf_counter() - t0
     print(f"Rerun dingin {dingin:.2f} dtk, rerun hangat {hangat:.2f} dtk")
-    print("Uji antarmuka lulus: keadaan awal, 60 kombinasi, pesan kosong, P5, "
+    print("Uji antarmuka lulus: keadaan Semua, 60 kombinasi spesifik, pesan kosong, P5, "
           "Reset, callback, dan spesifikasi grafik.")
 
 
