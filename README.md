@@ -49,8 +49,9 @@ Skrip pengambilan dan pengolahan data mentah: `GetSiskaperbapo.py` dan
 Satu state bersama (daerah dan komoditas) menggerakkan semua panel. Klik
 batang peringkat, baris daftar telur, atau titik scatter mengganti state;
 panel tempat seleksi dibuat tidak menyaring dirinya sendiri. Strip kondisi
-aktif selalu terlihat, reset kembali ke keadaan awal (Kabupaten Lumajang,
-Cabe Rawit Merah), dan state terbaca dari URL. Ukuran bawaan adalah indeks
+aktif selalu terlihat, keadaan awal menampilkan Semua komoditas dan Semua
+kabupaten/kota, filter sidebar atau klik panel memfokuskan pilihan, dan
+reset kembali ke Semua, dan state terbaca dari URL. Ukuran bawaan adalah indeks
 terhadap median daerah yang melapor (median = 100) dan persen perubahan;
 nilai rupiah tampil di judul dan tooltip.
 
@@ -60,7 +61,7 @@ nilai rupiah tampil di judul dan tooltip.
 
 ## Uji manual
 
-Buka aplikasi, lalu klik satu batang komoditas, satu batang kabupaten/kota, satu baris daftar telur, dan satu titik scatter. Periksa strip kondisi aktif berubah mengikuti tiap klik. Klik satu baris daftar telur, ganti kabupaten/kota lewat sidebar, lalu klik baris yang sama lagi dan periksa kabupaten/kota itu terpilih kembali. Periksa pesan kosong pada Cabe Merah Keriting di Kabupaten Bangkalan dan Minyak Goreng Curah di Kota Batu. Unduh PNG tiap grafik dari toolbar Plotly dan periksa anotasi sumber, tanggal data, dan kondisi aktif terbaca di dalam gambar. Tekan Reset dan periksa keadaan awal Kabupaten Lumajang dan Cabe Rawit Merah kembali.
+Buka aplikasi, lalu klik satu batang komoditas, satu batang kabupaten/kota, satu baris daftar telur, dan satu titik scatter. Periksa strip kondisi aktif berubah mengikuti tiap klik. Klik satu baris daftar telur, ganti kabupaten/kota lewat sidebar, lalu klik baris yang sama lagi dan periksa kabupaten/kota itu terpilih kembali. Periksa pesan kosong pada Cabe Merah Keriting di Kabupaten Bangkalan dan Minyak Goreng Curah di Kota Batu. Unduh PNG tiap grafik dari toolbar Plotly dan periksa anotasi sumber, tanggal data, dan kondisi aktif terbaca di dalam gambar. Tekan Reset dan periksa keadaan awal Semua komoditas dan Semua kabupaten/kota kembali.
 
 ## Memperbarui data
 
