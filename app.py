@@ -16,14 +16,15 @@ st.markdown("""<style>
 /* Tema terang dikunci juga di .streamlit/config.toml. Warna teks eksplisit
    mencegah teks putih tema gelap tampil di latar terang. */
 .stApp{background:#f1f5f9;color:#0f172a}
-.block-container{padding-top:.8rem;padding-bottom:1rem;max-width:1500px;color:#0f172a}
+.block-container{padding-top:3.2rem;padding-bottom:1rem;max-width:1500px;color:#0f172a}
 .stApp h1,.stApp h2,.stApp h3,.stApp p,.stApp span,.stApp label,.stApp li{color:#0f172a}
-h1{font-size:1.75rem!important;margin-bottom:.1rem} h2{font-size:1.12rem!important;margin:.3rem 0}
-h3{font-size:1rem!important} [data-testid="stCaptionContainer"]{font-size:.82rem;color:#334155}
+h1{font-size:1.85rem!important;margin:0 0 .15rem;line-height:1.2} h2{font-size:1.12rem!important;margin:.3rem 0}
+h3{font-size:1rem!important} [data-testid="stCaptionContainer"]{font-size:.86rem;color:#334155;opacity:1;line-height:1.45}
 [data-testid="stCaptionContainer"] p{color:#334155}
 [data-testid="stAlert"]{padding:.5rem .8rem;color:#0f172a}
 [data-testid="stAlert"] p,[data-testid="stAlert"] span{color:#0f172a}
-[data-testid="stVerticalBlockBorderWrapper"]{background:#ffffff;color:#0f172a}
+[data-testid="stVerticalBlockBorderWrapper"]{background:#ffffff;color:#0f172a;border:1px solid #dbe3ea;border-radius:14px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.06);padding:.35rem .55rem}
+[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"]{border-radius:14px}
 [data-testid="stSidebar"]{background:#ffffff;color:#0f172a}
 [data-testid="stSidebar"] h1,[data-testid="stSidebar"] h2,[data-testid="stSidebar"] h3,
 [data-testid="stSidebar"] p,[data-testid="stSidebar"] span,[data-testid="stSidebar"] label{color:#0f172a}
@@ -47,11 +48,11 @@ except Exception as exc:
     st.stop()
 SEMUA = "Semua"
 daftar_daerah = [SEMUA] + sorted(harian["kabkota"].unique())
-daftar_komoditas = [SEMUA] + sorted(harian["komoditas"].unique())
+daftar_komoditas = sorted(harian["komoditas"].unique())  # komoditas selalu satu pilihan, tanpa Semua
 akhir = pd.Timestamp(harian["tanggal"].max())
 s = st.session_state
-for kunci, pilihan, awal in [("daerah", daftar_daerah, SEMUA),
-                             ("komoditas", daftar_komoditas, SEMUA)]:
+for kunci, pilihan, awal in [("daerah", daftar_daerah, AWAL_KABKOTA),
+                             ("komoditas", daftar_komoditas, AWAL_KOMODITAS)]:
     if kunci not in s:
         dari_url = st.query_params.get(kunci)
         s[kunci] = dari_url if dari_url in pilihan else awal
@@ -67,7 +68,7 @@ def pilih_baris(kunci_tabel, daftar):
     baris = s[kunci_tabel].selection.rows
     if baris: s.daerah = daftar[baris[0]]
 def reset():
-    s.daerah, s.komoditas = SEMUA, SEMUA; s.versi += 1
+    s.daerah, s.komoditas = AWAL_KABKOTA, AWAL_KOMODITAS; s.versi += 1
 def kosong(penyebab, saran): st.warning(f"{penyebab} {saran}")
 def grafik_pilih(fig, nama, kunci_state, nama_png):
     kunci = f"{nama}_{s.versi}"
@@ -86,22 +87,9 @@ with st.sidebar:
     st.selectbox("Kabupaten/kota", daftar_daerah, key="daerah")
     st.selectbox("Komoditas", daftar_komoditas, key="komoditas")
     st.button("Reset ke keadaan awal", on_click=reset)
-    st.caption("Salin tautan kondisi ini:")
-    st.code(f"?daerah={s.daerah.replace(' ', '+')}&komoditas={s.komoditas.replace(' ', '+')}",
-            language=None)
 st.query_params.update(daerah=s.daerah, komoditas=s.komoditas)
 state = State(s.komoditas, s.daerah, harian["tanggal"].min(), akhir)
-@st.cache_data(show_spinner=False)
-def indeks_semua():
-    return pd.concat([indeks(harian, k).assign(komoditas=k)
-                      for k in sorted(harian["komoditas"].unique())], ignore_index=True)
-semua_indeks = indeks_semua()
-agregat_semua = (semua_indeks.groupby(["tanggal", "kabkota"], as_index=False)
-    .agg(indeks=("indeks", "median"), n_pasar=("n_pasar", "median")))
-agregat_semua["harga"] = agregat_semua["indeks"]
-agregat_semua["median"] = 100.0
-agregat_semua["n_daerah"] = agregat_semua.groupby("tanggal")["kabkota"].transform("nunique")
-data_k = agregat_semua if s.komoditas == SEMUA else indeks(harian, s.komoditas)
+data_k = indeks(harian, s.komoditas)
 kini = data_k[data_k["tanggal"] == akhir].sort_values("indeks", ascending=False)
 n_daerah = int(kini["n_daerah"].iloc[0]) if not kini.empty else 0
 median_label = f"median {n_daerah} kabupaten/kota"
@@ -109,30 +97,30 @@ milik = data_k if s.daerah == SEMUA else data_k[data_k["kabkota"] == s.daerah]
 hari_ini = milik[milik["tanggal"] == akhir]
 naik = kenaikan_30_hari(prov).reset_index(); teratas = naik.iloc[0]
 daerah_naik = naik_tiga_minggu(harian, TELUR)
-rinci_semua = semua_indeks[(semua_indeks["tanggal"] >= akhir - pd.DateOffset(days=29)) &
-                           (semua_indeks["indeks"] > AMBANG)]
-if s.komoditas != SEMUA: rinci_semua = rinci_semua[rinci_semua["komoditas"] == s.komoditas]
-if s.daerah != SEMUA: rinci_semua = rinci_semua[rinci_semua["kabkota"] == s.daerah]
-rinci = rinci_semua.sort_values("indeks", ascending=False)
+rinci = milik[(milik["tanggal"] >= akhir - pd.DateOffset(days=29)) &
+              (milik["indeks"] > AMBANG)].sort_values("indeks", ascending=False)
 
-st.title("Harga Bahan Pokok Jawa Timur")
-st.caption("Untuk analis pemantauan harga Dinas Perindustrian dan Perdagangan Jawa Timur "
-           "yang menentukan kabupaten/kota prioritas operasi pasar dan sidak harga.")
-st.info(f"Filter aktif: {s.komoditas} · {s.daerah} · data sampai {tanggal(akhir)}. "
-        f"Ukuran bawaan indeks terhadap {median_label} (median = 100). "
-        "Keadaan awal menampilkan semua komoditas dan semua kabupaten/kota. "
-        "Pilih filter pada sidebar atau klik batang, baris telur, atau titik scatter untuk fokus; "
-        "Reset kembali ke Semua. Oranye berarti perlu perhatian.")
+with st.container(border=True):
+    st.title("Harga Bahan Pokok Jawa Timur")
+    st.caption("Untuk analis pemantauan harga Dinas Perindustrian dan Perdagangan Jawa Timur "
+               "yang menentukan kabupaten/kota prioritas operasi pasar dan sidak harga.")
+    st.info(f"Filter aktif: {s.komoditas} · {s.daerah} · data sampai {tanggal(akhir)}. "
+            f"Ukuran bawaan indeks terhadap {median_label} (median = 100). "
+            "Keadaan awal Cabe Rawit Merah untuk Semua kabupaten/kota. "
+            "Pilih kabupaten/kota pada sidebar atau klik batang, baris telur, atau titik scatter untuk fokus; "
+            "Reset kembali ke Cabe Rawit Merah dan Semua kabupaten/kota. Oranye berarti perlu perhatian.")
 
 # Tile berpembanding dan sparkline (K3), bukan angka telanjang.
 prov_teratas = prov[prov["komoditas"] == teratas["komoditas"]].tail(30)["harga"]
-seri_daerah = milik.tail(30)["indeks"] if not milik.empty else [100]
+seri_daerah = (milik.groupby("tanggal")["harga"].median().tail(30)
+               if s.daerah == SEMUA else milik.tail(30)["harga"])
 telur_seri = (harian[harian["komoditas"] == TELUR].groupby("tanggal")["harga"].median().tail(21))
-p5_seri = milik[milik["tanggal"] >= akhir - pd.DateOffset(days=29)]["indeks"] if not milik.empty else [100]
-nilai_p2 = ("38 kabupaten/kota" if s.daerah == SEMUA else
+p5_seri = (milik[milik["tanggal"] >= akhir - pd.DateOffset(days=29)]
+           .groupby("tanggal")["indeks"].max())
+nilai_p2 = (f"{n_daerah} kabupaten/kota" if s.daerah == SEMUA else
             f"{rupiah(hari_ini.iloc[0]['harga'])} · {persen(hari_ini.iloc[0]['indeks']-100)}"
             if not hari_ini.empty else "Tidak tercatat")
-pembanding_p2 = ("semua komoditas, pilih kabupaten/kota untuk rincian" if s.daerah == SEMUA else
+pembanding_p2 = (f"{s.komoditas}, pilih kabupaten/kota untuk rincian" if s.daerah == SEMUA else
                  f"terhadap median {rupiah(hari_ini.iloc[0]['median'])} · {s.daerah}"
                  if not hari_ini.empty else f"di {s.daerah} pada {tanggal(akhir)}")
 kolom = st.columns(4)
@@ -148,14 +136,19 @@ st.caption("P1 IKHTISAR · P3 TREN")
 kiri, kanan = st.columns([2, 1])
 with kiri:
     with st.container(border=True):
-        st.subheader(f"{teratas['komoditas']} berubah {persen(teratas['persen'])} dalam 30 hari")
+        st.subheader(f"P1 · {teratas['komoditas']} naik terbesar: {persen(teratas['persen'])} dalam 30 hari")
+        st.caption("P1 Ikhtisar: komoditas apa yang kenaikan harga provinsi resminya terbesar "
+                   f"dibanding 30 hari sebelumnya? Jawaban: {teratas['komoditas']} {persen(teratas['persen'])}, "
+                   f"dari {rupiah(teratas['sebelum'])} menjadi {rupiah(teratas['kini'])}.")
         grafik_pilih(charts.build_p1(prov, state), "g_komoditas", "komoditas",
                      f"perubahan_30_hari_{s.komoditas.replace(' ', '_')}")
 with kanan:
     with st.container(border=True):
-        st.subheader(f"{len(daerah_naik)} kabupaten/kota: {TELUR} naik berturut-turut")
+        st.subheader(f"P3 · {len(daerah_naik)} kabupaten/kota: {TELUR} naik berturut-turut")
+        st.caption("P3 Tren: kabupaten/kota mana saja yang median mingguan harga telur ayam rasnya "
+                   f"naik tiga minggu berturut-turut? Jawaban: {len(daerah_naik)} kabupaten/kota pada daftar ini.")
         kunci_telur = f"g_telur_{s.versi}_{s.daerah}"
-        st.dataframe(pd.DataFrame({"Kabupaten/kota": daerah_naik}), hide_index=True, height=300,
+        st.dataframe(pd.DataFrame({"Kabupaten/kota": daerah_naik}), hide_index=True, height=372,
             on_select=lambda: pilih_baris(kunci_telur, daerah_naik),
             selection_mode="single-row", key=kunci_telur)
         mulai_blok = akhir - pd.DateOffset(days=7 * JUMLAH_MINGGU - 1)
@@ -166,28 +159,36 @@ st.caption("P2 PERBANDINGAN DAN TREN HARGA")
 kiri, kanan = st.columns([1, 2])
 with kiri:
     with st.container(border=True):
-        st.subheader("Peringkat kabupaten/kota")
+        st.subheader(f"P2 · Peringkat {s.komoditas} per kabupaten/kota")
+        if s.daerah == SEMUA and not kini.empty:
+            st.caption("P2 Perbandingan: bagaimana posisi tiap kabupaten/kota terhadap median? "
+                       f"Jawaban ringkas Semua daerah: tertinggi {kini.iloc[0]['kabkota']} "
+                       f"indeks {desimal(kini.iloc[0]['indeks'])}, terendah {kini.iloc[-1]['kabkota']} "
+                       f"indeks {desimal(kini.iloc[-1]['indeks'])}. Pilih satu kabupaten/kota untuk selisihnya.")
+        elif not hari_ini.empty:
+            b2 = hari_ini.iloc[0]
+            st.caption("P2 Perbandingan: apakah harga kabupaten/kota terpilih lebih tinggi daripada median? "
+                       f"Jawaban: {s.daerah} {rupiah(b2['harga'])}, {persen(b2['indeks'] - 100)} "
+                       f"terhadap {median_label} {rupiah(b2['median'])}.")
         if kini.empty:
             kosong(f"Tidak ada data {s.komoditas} pada tanggal terakhir {tanggal(akhir)}.",
                    "Pilih komoditas lain pada sidebar.")
         else:
-            with st.container(height=380):
-                fig_rank = (charts.build_peringkat_semua(agregat_semua, state, akhir)
-                            if s.komoditas == SEMUA else charts.build_peringkat(harian, state))
+            with st.container(height=596):
+                fig_rank = charts.build_peringkat(harian, state)
                 grafik_pilih(fig_rank, "g_daerah", "daerah",
                     f"peringkat_{s.komoditas.replace(' ', '_')}_{s.daerah.replace(' ', '_')}")
-        st.caption(f"{len(kini)} dari {len(daftar_daerah)} kabupaten/kota punya data pada tanggal ini.")
+        st.caption(f"{len(kini)} dari {len(daftar_daerah) - 1} kabupaten/kota punya data pada tanggal ini.")
 with kanan:
     with st.container(border=True):
-        if s.daerah == SEMUA or s.komoditas == SEMUA:
-            st.subheader("Ikhtisar semua data: median indeks")
-            st.caption("Pilih komoditas dan kabupaten/kota pada sidebar, atau klik grafik, "
-                       "untuk melihat harga dan tren fokus.")
-            sumber = milik if s.daerah != SEMUA else data_k
-            deret = sumber.groupby("tanggal")["indeks"].median()
-            label = f"{s.komoditas} · {s.daerah}"
-            st.plotly_chart(charts.build_tren_semua(deret, label, akhir),
-                use_container_width=True, config=config_png("tren_semua"))
+        if s.daerah == SEMUA:
+            st.subheader(f"P2 · {s.komoditas} di Semua kabupaten/kota: sebaran indeks")
+            st.caption("Median indeks selalu 100 menurut definisinya, jadi panel ini menampilkan "
+                       "sebarannya: pita kuartil 1 sampai 3 dan indeks tertinggi tiap hari. "
+                       "Pilih satu kabupaten/kota untuk harga dan tren fokusnya.")
+            st.plotly_chart(charts.build_tren_semua_daerah(harian, state),
+                use_container_width=True,
+                config=config_png(f"tren_semua_daerah_{s.komoditas.replace(' ', '_')}"))
         elif milik.empty:
             kosong(f"{s.komoditas} tidak tercatat di {s.daerah}.",
                    "Pilih kabupaten/kota atau komoditas lain pada sidebar.")
@@ -202,33 +203,47 @@ with kanan:
             st.plotly_chart(charts.build_tren(harian, state), use_container_width=True,
                 config=config_png(f"tren_{s.komoditas.replace(' ', '_')}_{s.daerah.replace(' ', '_')}"))
 
-# Rincian atas permintaan dalam tab (K4): jawaban P5 dan P4 tetap terlihat ringkas di tile dan judul tab.
-tab_p5, tab_p4 = st.tabs([f"P5 Rincian · {len(rinci)} kejadian di atas {AMBANG}%",
-                          f"P4 Hubungan · {BERAS} dan {MINYAK}"])
-with tab_p5:
-    st.subheader(f"Tanggal di atas {AMBANG}% {median_label}, 30 hari terakhir")
+# P5 dan P4 ditampilkan langsung agar jawabannya terlihat tanpa klik.
+with st.container(border=True):
+    st.subheader(f"P5 · {len(rinci)} kejadian {s.komoditas} di atas {AMBANG}% {median_label}")
+    if s.daerah == SEMUA:
+        st.caption("P5 Rincian: tanggal apa saja harga melewati 120% median dalam 30 hari terakhir? "
+                   f"Jawaban ringkas Semua daerah: {len(rinci)} kejadian"
+                   + (f", indeks tertinggi {desimal(rinci.iloc[0]['indeks'])} di "
+                      f"{rinci.iloc[0]['kabkota']} pada {tanggal(rinci.iloc[0]['tanggal'])}. "
+                      "Pilih satu kabupaten/kota untuk tanggal rincinya." if not rinci.empty else "."))
+    else:
+        st.caption("P5 Rincian: tanggal apa saja harga kabupaten/kota terpilih melewati 120% median "
+                   f"dalam 30 hari terakhir? Jawaban: {len(rinci)} tanggal pada tabel ini.")
     if rinci.empty:
         kosong(f"Tidak ada tanggal {s.komoditas} di {s.daerah} di atas ambang {AMBANG}% "
                f"{median_label} pada 30 hari terakhir.",
                "Pilih kabupaten/kota atau komoditas lain pada sidebar.")
     else:
-        tampil = rinci if s.daerah != SEMUA and s.komoditas != SEMUA else rinci.head(20)
+        tampil = rinci if s.daerah != SEMUA else rinci.head(20)
         if len(tampil) < len(rinci):
             st.caption(f"Menampilkan 20 indeks tertinggi dari {len(rinci)} kejadian. "
-                       "Pilih komoditas dan kabupaten/kota untuk rincian fokus.")
+                       "Pilih satu kabupaten/kota untuk rincian fokus.")
         tabel = pd.DataFrame({"Tanggal": [tanggal(t) for t in tampil["tanggal"]],
             "Komoditas": list(tampil["komoditas"]),
             "Kabupaten/kota": list(tampil["kabkota"]),
             "Harga (Rp)": [desimal(v, 0) for v in tampil["harga"]],
             "Median (Rp)": [desimal(v, 0) for v in tampil["median"]],
             "Indeks": [desimal(v) for v in tampil["indeks"]]})
-        st.dataframe(tabel, hide_index=True)
+        st.dataframe(tabel, hide_index=True, height=392)
         st.download_button("Unduh CSV rincian ini", tabel.to_csv(index=False),
             f"{s.daerah.replace(' ', '_')}_{s.komoditas.replace(' ', '_')}_di_atas_{AMBANG}persen.csv",
             "text/csv")
-with tab_p4:
-    st.subheader(f"{BERAS} dan {MINYAK} pada {tanggal(akhir)}")
+with st.container(border=True):
+    st.subheader(f"P4 · {BERAS} dan {MINYAK} pada {tanggal(akhir)}")
     silang, kurang, tabel_dua = dua_komoditas(harian, BERAS, MINYAK)
+    st.caption("P4 Hubungan: apakah kabupaten/kota dengan harga beras medium di atas median "
+               "cenderung juga memiliki harga minyak goreng curah di atas median? "
+               f"Jawaban: tidak cenderung. Beras di atas median dan minyak di atas median "
+               f"{int(silang.iloc[0, 0])} kabupaten/kota, beras di atas median dan minyak tidak "
+               f"di atas median {int(silang.iloc[0, 1])}, beras tidak di atas median dan minyak "
+               f"di atas median {int(silang.iloc[1, 0])}, keduanya tidak di atas median "
+               f"{int(silang.iloc[1, 1])}, data tidak lengkap {kurang}.")
     kiri, kanan = st.columns([2, 1])
     with kiri:
         kunci = f"g_hubungan_{s.versi}"

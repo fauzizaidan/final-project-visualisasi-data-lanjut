@@ -13,17 +13,21 @@ from src.state import State
 def main():
     harian, provinsi = muat()
     for state in [State(), State("Beras Medium", "Kota Surabaya"),
-                  State("Minyak Goreng Curah", "Kota Batu")]:
+                  State("Minyak Goreng Curah", "Kota Batu"),
+                  State("Cabe Rawit Merah", "Kabupaten Lumajang")]:
         pasangan = [(charts.build_p1, (provinsi, state)),
                     (charts.build_peringkat, (harian, state)),
                     (charts.build_tren, (harian, state)),
                     (charts.build_p3, (harian, state)),
-                    (charts.build_scatter, (harian, state))]
+                    (charts.build_scatter, (harian, state)),
+                    (charts.build_tren_semua_daerah, (harian, state))]
         for fungsi, args in pasangan:
             a, b = fungsi(*args).to_json(), fungsi(*args).to_json()
             assert a == b, fungsi.__name__
             assert '"separators":",."' in a.replace(" ", "")
-    print("Uji kesetaraan lulus: lima build_* identik pada tiga State.")
+            import json as _json
+            assert _json.loads(a)["layout"]["title"]["text"] == "", fungsi.__name__
+    print("Uji kesetaraan lulus: enam build_* identik pada empat State, tanpa judul undefined.")
 
 if __name__ == "__main__":
     main()

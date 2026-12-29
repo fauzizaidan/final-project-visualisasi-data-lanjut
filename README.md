@@ -49,9 +49,12 @@ Skrip pengambilan dan pengolahan data mentah: `GetSiskaperbapo.py` dan
 Satu state bersama (daerah dan komoditas) menggerakkan semua panel. Klik
 batang peringkat, baris daftar telur, atau titik scatter mengganti state;
 panel tempat seleksi dibuat tidak menyaring dirinya sendiri. Strip kondisi
-aktif selalu terlihat, keadaan awal menampilkan Semua komoditas dan Semua
-kabupaten/kota, filter sidebar atau klik panel memfokuskan pilihan, dan
-reset kembali ke Semua, dan state terbaca dari URL. Ukuran bawaan adalah indeks
+aktif selalu terlihat, keadaan awal Cabe Rawit Merah untuk Semua
+kabupaten/kota, komoditas selalu satu pilihan tanpa filter Semua, filter
+sidebar atau klik panel memfokuskan pilihan, dan reset kembali ke Cabe
+Rawit Merah dan Semua kabupaten/kota, dan state terbaca dari URL. Tiap
+panel berlabel P1 sampai P5 dengan pertanyaan ringkas dan jawaban yang
+terlihat langsung. Ukuran bawaan adalah indeks
 terhadap median daerah yang melapor (median = 100) dan persen perubahan;
 nilai rupiah tampil di judul dan tooltip.
 
@@ -61,7 +64,7 @@ nilai rupiah tampil di judul dan tooltip.
 
 ## Uji manual
 
-Buka aplikasi, lalu klik satu batang komoditas, satu batang kabupaten/kota, satu baris daftar telur, dan satu titik scatter. Periksa strip kondisi aktif berubah mengikuti tiap klik. Klik satu baris daftar telur, ganti kabupaten/kota lewat sidebar, lalu klik baris yang sama lagi dan periksa kabupaten/kota itu terpilih kembali. Periksa pesan kosong pada Cabe Merah Keriting di Kabupaten Bangkalan dan Minyak Goreng Curah di Kota Batu. Unduh PNG tiap grafik dari toolbar Plotly dan periksa anotasi sumber, tanggal data, dan kondisi aktif terbaca di dalam gambar. Tekan Reset dan periksa keadaan awal Semua komoditas dan Semua kabupaten/kota kembali.
+Buka aplikasi, lalu klik satu batang komoditas, satu batang kabupaten/kota, satu baris daftar telur, dan satu titik scatter. Periksa strip kondisi aktif berubah mengikuti tiap klik. Klik satu baris daftar telur, ganti kabupaten/kota lewat sidebar, lalu klik baris yang sama lagi dan periksa kabupaten/kota itu terpilih kembali. Periksa pesan kosong pada Cabe Merah Keriting di Kabupaten Bangkalan dan Minyak Goreng Curah di Kota Batu. Unduh PNG tiap grafik dari toolbar Plotly dan periksa anotasi sumber, tanggal data, dan kondisi aktif terbaca di dalam gambar. Tekan Reset dan periksa keadaan awal Cabe Rawit Merah dan Semua kabupaten/kota kembali.
 
 ## Memperbarui data
 
@@ -81,5 +84,5 @@ situs sumber.
 
 `app.py` hanya tata letak dan pengawatan. Perhitungan ada di `src/data.py`, state di
 `src/state.py`, figur di `src/charts.py`, gaya di `src/style.py`, format angka di
-`src/format.py`, dan teks bersama di `src/konten.py`. Notebook `notebooks/01_FinalProject_VisualisasiDataLanjut_Siskaperbapo_PersiapanData.ipynb` mencatat persiapan data dan pembangunan dashboard. Notebook `notebooks/02_FinalProject_VisualisasiDataLanjut_Siskaperbapo_AnalisisVisual.ipynb` memanggil fungsi figur yang sama dengan dashboard. Pasang
-`requirements-dev.txt` untuk notebook, kendali filter, dan ekspor PNG.
+`src/format.py`, dan teks bersama di `src/konten.py`. Satu notebook `notebooks/FinalProject_VisualisasiDataLanjut_Siskaperbapo_Final.ipynb` menjalankan semuanya: tujuan dan lima pertanyaan, persiapan dan kualitas data, ikhtisar semua data, jawaban P1-P5, contoh statis Semua daerah lalu daerah tertentu, pembangunan dashboard, pengujian, dan pengemasan zip. Notebook tidak interaktif. Pasang
+`requirements-dev.txt` untuk notebook dan ekspor PNG.

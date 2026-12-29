@@ -2,7 +2,7 @@
 from dataclasses import dataclass, replace
 import pandas as pd
 
-AWAL_KABKOTA = "Kabupaten Lumajang"
+AWAL_KABKOTA = "Semua"
 AWAL_KOMODITAS = "Cabe Rawit Merah"
 
 @dataclass(frozen=True)
@@ -17,9 +17,9 @@ class State:
 def apply_filters(df, state):
     """Saring baris menurut komoditas, kabupaten/kota, dan rentang tanggal state."""
     hasil = df
-    if "komoditas" in hasil and state.komoditas:
+    if "komoditas" in hasil and state.komoditas and state.komoditas != "Semua":
         hasil = hasil[hasil["komoditas"] == state.komoditas]
-    if "kabkota" in hasil and state.kabkota:
+    if "kabkota" in hasil and state.kabkota and state.kabkota != "Semua":
         hasil = hasil[hasil["kabkota"] == state.kabkota]
     if "tanggal" in hasil:
         if state.awal is not None:

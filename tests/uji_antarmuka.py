@@ -78,7 +78,16 @@ def main():
     dingin = time.perf_counter() - t0
     assert "median 38 kabupaten/kota" in at.info[0].value, at.info[0].value
     assert at.session_state["daerah"] == "Semua"
-    assert at.session_state["komoditas"] == "Semua"
+    assert at.session_state["komoditas"] == "Cabe Rawit Merah"
+    assert "Semua" not in at.selectbox[1].options  # komoditas tanpa filter Semua
+    # Jawaban P1-P5 terlihat langsung pada keadaan awal, tanpa klik.
+    teks = " ".join([e.value for e in at.caption] + [e.value for e in at.subheader])
+    for wajib in ["P1 Ikhtisar", "Cabe Merah Keriting", "+37,07%",
+                  "P2 Perbandingan", "Jawaban ringkas Semua daerah",
+                  "P3 Tren", "22 kabupaten/kota",
+                  "P4 Hubungan", "tidak cenderung",
+                  "P5 Rincian", "Jawaban ringkas Semua daerah"]:
+        assert wajib in teks, wajib
 
     # Spesifikasi grafik: tooltip bersih, pemisah Indonesia, anotasi sumber.
     mentah = ["sebelum=", "kini=", "harga=", "median=", "n_pasar", "kabkota"]
@@ -87,6 +96,8 @@ def main():
     for elemen in grafik:
         spec = json.loads(elemen.proto.spec)
         assert spec["layout"]["separators"] == ",.", spec["layout"].get("separators")
+        # Judul grafik tidak boleh tanpa teks: Plotly menampilkannya "undefined".
+        assert spec["layout"].get("title", {}).get("text", "") == "", spec["layout"].get("title")
         anotasi = [a.get("text", "") for a in spec["layout"].get("annotations", [])]
         assert any("Sumber: Siskaperbapo Jawa Timur" in a for a in anotasi), anotasi
         for jejak in spec["data"]:
@@ -94,6 +105,7 @@ def main():
             assert template, jejak.get("name")
             for kata in mentah:
                 assert kata not in template, (kata, template)
+    assert [len(d.value) for d in at.dataframe] == [22, 14]
     scatter = json.loads(grafik[7].proto.spec)["data"][0]
     assert len(scatter["x"]) == 29, len(scatter["x"])  # 37 titik, 29 posisi unik
 
@@ -123,14 +135,24 @@ def main():
     at.button[0].click().run(timeout=60)
     assert not at.exception
     assert at.session_state["daerah"] == "Semua"
-    assert at.session_state["komoditas"] == "Semua"
+    assert at.session_state["komoditas"] == "Cabe Rawit Merah"
+    assert "Semua" not in at.selectbox[1].options  # komoditas tanpa filter Semua
+    # Jawaban P1-P5 terlihat langsung pada keadaan awal, tanpa klik.
+    teks = " ".join([e.value for e in at.caption] + [e.value for e in at.subheader])
+    for wajib in ["P1 Ikhtisar", "Cabe Merah Keriting", "+37,07%",
+                  "P2 Perbandingan", "Jawaban ringkas Semua daerah",
+                  "P3 Tren", "22 kabupaten/kota",
+                  "P4 Hubungan", "tidak cenderung",
+                  "P5 Rincian", "Jawaban ringkas Semua daerah"]:
+        assert wajib in teks, wajib
 
     uji_callback()
     t0 = time.perf_counter()
     jalankan(at=at)
     hangat = time.perf_counter() - t0
     print(f"Rerun dingin {dingin:.2f} dtk, rerun hangat {hangat:.2f} dtk")
-    print("Uji antarmuka lulus: keadaan Semua, 60 kombinasi spesifik, pesan kosong, P5, "
+    print("Uji antarmuka lulus: Cabe Rawit Merah dan Semua daerah, jawaban P1-P5 terlihat, "
+          "60 kombinasi spesifik, pesan kosong, P5, "
           "Reset, callback, dan spesifikasi grafik.")
 
 
