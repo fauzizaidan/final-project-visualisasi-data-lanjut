@@ -16,17 +16,17 @@ st.markdown("""<style>
 /* Tema terang dikunci juga di .streamlit/config.toml. Warna teks eksplisit
    mencegah teks putih tema gelap tampil di latar terang. */
 .stApp{background:#f1f5f9;color:#0f172a}
-[data-testid="stHeader"]{background:transparent}
-[data-testid="stAppViewContainer"],[data-testid="stMain"],[data-testid="stMainBlockContainer"]{background:#f1f5f9;border-radius:14px!important;overflow:hidden}
-.block-container{padding-top:3.2rem;padding-bottom:1rem;max-width:1500px;color:#0f172a;background:#f1f5f9;border-radius:14px!important;overflow:hidden}
+[data-testid="stHeader"],[data-testid="stToolbar"]{background:transparent!important}
+[data-testid="stAppViewContainer"],[data-testid="stMain"],[data-testid="stMainBlockContainer"]{background:#f1f5f9!important}
+.block-container{padding-top:4.4rem;padding-bottom:1rem;max-width:1500px;color:#0f172a;background:transparent!important}
 .stApp h1,.stApp h2,.stApp h3,.stApp p,.stApp span,.stApp label,.stApp li{color:#0f172a}
 h1{font-size:1.85rem!important;margin:0 0 .15rem;line-height:1.2} h2{font-size:1.12rem!important;margin:.3rem 0}
 h3{font-size:1rem!important} [data-testid="stCaptionContainer"]{font-size:.86rem;color:#334155;opacity:1;line-height:1.45}
 [data-testid="stCaptionContainer"] p{color:#334155}
 [data-testid="stAlert"]{padding:.5rem .8rem;color:#0f172a}
 [data-testid="stAlert"] p,[data-testid="stAlert"] span{color:#0f172a}
-[data-testid="stVerticalBlockBorderWrapper"]{background:#ffffff;color:#0f172a;border:1px solid #dbe3ea;border-radius:14px!important;overflow:hidden!important;box-shadow:0 1px 3px rgba(15,23,42,.06);padding:.35rem .55rem}
-[data-testid="stVerticalBlockBorderWrapper"]>div{border-radius:14px!important;overflow:hidden}
+[data-testid="stVerticalBlockBorderWrapper"]{background:transparent!important;color:#0f172a;border:none!important;border-radius:14px!important;box-shadow:none!important;padding:0!important}
+[data-testid="stVerticalBlockBorderWrapper"]>div{background:#ffffff;border:1px solid #dbe3ea;border-radius:14px!important;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.06);padding:.35rem .55rem}
 [data-testid="stExpander"] details{background:#ffffff;border:1px solid #dbe3ea;border-radius:14px!important;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.06)}
 [data-testid="stExpander"] summary{border-radius:14px!important}
 [data-testid="stAlert"]{border-radius:14px!important;overflow:hidden}
