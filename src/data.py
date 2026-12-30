@@ -9,7 +9,7 @@ import pandas as pd
 import streamlit as st
 
 AMBANG = 120      # indeks terhadap median kab/kota (P5)
-JUMLAH_MINGGU = 3  # blok tujuh hari untuk P3; 3 blok = 2 kenaikan, 4 blok = 3 kenaikan
+JUMLAH_MINGGU = 4  # blok tujuh hari untuk P3; 4 blok = 3 kenaikan berturut-turut
 DATA_DIR = Path(__file__).resolve().parents[1] / "data"
 
 
@@ -48,8 +48,8 @@ def indeks(_harian, komoditas):
 
 @st.cache_data
 def naik_tiga_minggu(_harian, komoditas):
-    """P3: median mingguan naik berturut-turut pada blok tujuh hari terakhir.
-    Satu minggu = 7 hari yang berakhir pada tanggal terakhir dataset."""
+    """P3: median mingguan naik tiga kali berturut-turut.
+    Empat blok tujuh hari berakhir pada tanggal terakhir dataset."""
     df = _harian[_harian["komoditas"] == komoditas].copy()
     df["minggu"] = (_harian["tanggal"].max() - df["tanggal"]).dt.days // 7
     tabel = df[df["minggu"] < JUMLAH_MINGGU].pivot_table(

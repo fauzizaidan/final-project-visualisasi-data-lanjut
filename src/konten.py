@@ -20,5 +20,5 @@ METODE = ("Sumber: Siskaperbapo Jawa Timur, "
  "hari yang sama, dikalikan 100. Cabe Merah Keriting tidak tercatat di 8 "
  "kabupaten/kota dan Minyak Goreng Curah tidak tercatat di Kota Batu.")
 DEFINISI = ("Median provinsi berarti median harga kabupaten/kota yang melapor pada hari "
- "yang sama. Tiga blok tujuh hari pada P3 berarti dua kenaikan berturut-turut. "
+ "yang sama. Empat blok tujuh hari pada P3 berarti tiga kenaikan berturut-turut. "
  "Data hilang berupa baris yang tidak ada, bukan nilai nol.")

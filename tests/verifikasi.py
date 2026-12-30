@@ -40,7 +40,7 @@ def main():
         f"P2 ditemukan harga {sby['harga']}, median {sby['median']}, selisih {sby['indeks'] - 100:.2f}%"
 
     naik = naik_tiga_minggu(harian, "Telur Ayam Ras")
-    assert len(naik) == 22, f"P3 ditemukan {len(naik)} daerah"
+    assert len(naik) == 14, f"P3 ditemukan {len(naik)} daerah"
 
     silang, kurang, tabel = dua_komoditas(harian, "Beras Medium", "Minyak Goreng Curah")
     assert silang.values.tolist() == [[3, 15], [3, 16]] and kurang == 1, \

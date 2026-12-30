@@ -56,7 +56,9 @@ Rawit Merah dan Semua kabupaten/kota, dan state terbaca dari URL. Tiap
 panel berlabel P1 sampai P5 dengan pertanyaan ringkas dan jawaban yang
 terlihat langsung. Ukuran bawaan adalah indeks
 terhadap median daerah yang melapor (median = 100) dan persen perubahan;
-nilai rupiah tampil di judul dan tooltip.
+nilai rupiah tampil di judul dan tooltip. P3 memakai empat blok tujuh hari
+sehingga membuktikan tiga kenaikan median mingguan berturut-turut. Tabel dan
+CSV P5 memuat seluruh kejadian di atas ambang, tanpa pemotongan jumlah baris.
 
 ## Verifikasi
 

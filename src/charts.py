@@ -84,9 +84,10 @@ def build_p3(harian, state):
     df["blok"] = (akhir - df["tanggal"]).dt.days // 7
     tabel = df[df["blok"] < JUMLAH_MINGGU].pivot_table(
         index="kabkota", columns="blok", values="harga", aggfunc="median")
-    tabel = tabel.reindex(index=daftar, columns=[2, 1, 0])
+    kolom = list(range(JUMLAH_MINGGU - 1, -1, -1))
+    tabel = tabel.reindex(index=daftar, columns=kolom)
     label = []
-    for b in [2, 1, 0]:
+    for b in kolom:
         tgl_akhir = akhir - pd.DateOffset(days=7*b); tgl_awal = tgl_akhir - pd.DateOffset(days=6)
         label.append(f"{tgl_awal:%d-%m-%Y} s.d. {tgl_akhir:%d-%m-%Y}")
     fig = go.Figure(go.Heatmap(z=tabel.values, x=label, y=tabel.index, colorscale="Cividis",

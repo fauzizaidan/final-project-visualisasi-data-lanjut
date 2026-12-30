@@ -134,7 +134,7 @@ with kolom[0]: tile("P1 kenaikan terbesar 30 hari", f"{teratas['komoditas']} {pe
                     f"{rupiah(teratas['sebelum'])} menjadi {rupiah(teratas['kini'])}", prov_teratas, ORANYE)
 with kolom[1]: tile("P2 posisi kabupaten/kota terpilih", nilai_p2, pembanding_p2, seri_daerah)
 with kolom[2]: tile("P3 telur naik berturut-turut", f"{len(daerah_naik)} kabupaten/kota",
-                    "median mingguan, tiga blok tujuh hari", telur_seri)
+                    "median mingguan, empat blok tujuh hari", telur_seri)
 with kolom[3]: tile("P5 kejadian di atas ambang", f"{len(rinci)} kejadian",
                     f"di atas {AMBANG}% {median_label}, 30 hari terakhir", p5_seri, ORANYE)
 
@@ -226,10 +226,7 @@ with st.container(border=True):
                f"{median_label} pada 30 hari terakhir.",
                "Pilih kabupaten/kota atau komoditas lain pada sidebar.")
     else:
-        tampil = rinci if s.daerah != SEMUA else rinci.head(20)
-        if len(tampil) < len(rinci):
-            st.caption(f"Menampilkan 20 indeks tertinggi dari {len(rinci)} kejadian. "
-                       "Pilih satu kabupaten/kota untuk rincian fokus.")
+        tampil = rinci
         tabel = pd.DataFrame({"Tanggal": [tanggal(t) for t in tampil["tanggal"]],
             "Komoditas": list(tampil["komoditas"]),
             "Kabupaten/kota": list(tampil["kabkota"]),

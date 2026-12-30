@@ -84,7 +84,7 @@ def main():
     teks = " ".join([e.value for e in at.caption] + [e.value for e in at.subheader])
     for wajib in ["P1 Ikhtisar", "Cabe Merah Keriting", "+37,07%",
                   "P2 Perbandingan", "Jawaban ringkas Semua daerah",
-                  "P3 Tren", "22 kabupaten/kota",
+                  "P3 Tren", "14 kabupaten/kota",
                   "P4 Hubungan", "tidak cenderung",
                   "P5 Rincian", "Jawaban ringkas Semua daerah"]:
         assert wajib in teks, wajib
@@ -105,16 +105,20 @@ def main():
             assert template, jejak.get("name")
             for kata in mentah:
                 assert kata not in template, (kata, template)
-    assert [len(d.value) for d in at.dataframe] == [22, 14]
+    assert [len(d.value) for d in at.dataframe] == [14, 14]
     scatter = json.loads(grafik[7].proto.spec)["data"][0]
     assert len(scatter["x"]) == 29, len(scatter["x"])  # 37 titik, 29 posisi unik
 
     # P5: Surabaya kosong, Lumajang enam baris.
     at_sby = jalankan("Kota Surabaya", "Cabe Rawit Merah")
     assert any("di atas ambang 120%" in w for w in peringatan(at_sby)), peringatan(at_sby)
-    assert [len(d.value) for d in at_sby.dataframe] == [22]
+    assert [len(d.value) for d in at_sby.dataframe] == [14]
     at_lum = jalankan("Kabupaten Lumajang", "Cabe Rawit Merah")
-    assert [len(d.value) for d in at_lum.dataframe] == [22, 6]
+    assert [len(d.value) for d in at_lum.dataframe] == [14, 6]
+
+    # P5 Semua daerah tidak dipotong: tabel dan CSV memuat seluruh 36 kejadian.
+    at_keriting = jalankan("Semua", "Cabe Merah Keriting")
+    assert [len(d.value) for d in at_keriting.dataframe] == [14, 36]
 
     # Pesan kosong tepat pada kombinasi tanpa data.
     for komoditas, daerah in [("Cabe Merah Keriting", "Kabupaten Bangkalan"),
@@ -141,7 +145,7 @@ def main():
     teks = " ".join([e.value for e in at.caption] + [e.value for e in at.subheader])
     for wajib in ["P1 Ikhtisar", "Cabe Merah Keriting", "+37,07%",
                   "P2 Perbandingan", "Jawaban ringkas Semua daerah",
-                  "P3 Tren", "22 kabupaten/kota",
+                  "P3 Tren", "14 kabupaten/kota",
                   "P4 Hubungan", "tidak cenderung",
                   "P5 Rincian", "Jawaban ringkas Semua daerah"]:
         assert wajib in teks, wajib
