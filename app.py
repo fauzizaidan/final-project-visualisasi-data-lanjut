@@ -11,7 +11,7 @@ from src.state import AWAL_KABKOTA, AWAL_KOMODITAS, State
 from src.style import BIRU, ORANYE, config_png
 
 st.set_page_config(page_title="Harga Bahan Pokok Jawa Timur", layout="wide",
-                   initial_sidebar_state="expanded")
+                   initial_sidebar_state="auto")
 st.markdown("""<style>
 /* Tema terang dikunci juga di .streamlit/config.toml. Warna teks eksplisit
    mencegah teks putih tema gelap tampil di latar terang. */
@@ -45,7 +45,29 @@ button[data-baseweb="tab"]{color:#334155}
 button[data-baseweb="tab"][aria-selected="true"]{color:#0b3b47}
 [data-testid="stDataFrame"],[data-testid="stTable"]{background:#ffffff;color:#0f172a}
 [data-testid="stTable"] th,[data-testid="stTable"] td{color:#0f172a;background:#ffffff}
-@media(max-width:700px){h1{font-size:1.4rem!important}.block-container{padding-left:.6rem;padding-right:.6rem}}
+/* Responsif: panel bertumpuk di layar sempit, tanpa gulir menyamping. */
+@media(max-width:900px){
+ .block-container{padding:3.6rem .65rem .8rem!important}
+ [data-testid="stHorizontalBlock"]{flex-wrap:wrap!important;gap:.65rem!important}
+ [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]{flex:1 1 100%!important;min-width:0!important;width:100%!important}
+ /* Empat tile menjadi dua kali dua, bukan empat baris panjang. */
+ [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(4):last-child)>[data-testid="stColumn"]{flex:1 1 calc(50% - .65rem)!important;width:calc(50% - .65rem)!important}
+ [data-testid="stSidebar"]{min-width:240px!important;max-width:82vw!important}
+ [data-testid="stSidebar"]>div:first-child{width:min(300px,82vw)!important}
+ [data-testid="stDataFrame"],[data-testid="stTable"]{overflow-x:auto!important;max-width:100%!important}
+ [data-testid="stPlotlyChart"]{max-width:100%!important;overflow:hidden}
+ .modebar{transform:scale(.82);transform-origin:top right}
+}
+@media(max-width:560px){
+ h1{font-size:1.32rem!important} h2{font-size:1.02rem!important;line-height:1.35!important}
+ h3{font-size:.96rem!important} .stApp p,.stApp li{font-size:.92rem;line-height:1.45}
+ [data-testid="stCaptionContainer"]{font-size:.82rem;line-height:1.42}
+ [data-testid="stVerticalBlockBorderWrapper"]>div{padding:.3rem .4rem}
+ [data-testid="stAlert"]{padding:.45rem .6rem}
+ [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(4):last-child)>[data-testid="stColumn"]{flex:1 1 100%!important;width:100%!important}
+ .stButton button,[data-testid="stDownloadButton"] button{min-height:44px;width:100%}
+ [data-baseweb="select"]>div{min-height:44px}
+}
 </style>""", unsafe_allow_html=True)
 try:
     harian, prov = muat()
@@ -184,7 +206,9 @@ with kiri:
                 fig_rank = charts.build_peringkat(harian, state)
                 grafik_pilih(fig_rank, "g_daerah", "daerah",
                     f"peringkat_{s.komoditas.replace(' ', '_')}_{s.daerah.replace(' ', '_')}")
-        st.caption(f"{len(kini)} dari {len(daftar_daerah) - 1} kabupaten/kota punya data pada tanggal ini.")
+        st.caption(f"{len(kini)} dari {len(daftar_daerah) - 1} kabupaten/kota punya data pada tanggal ini. "
+                   "Warna batang mengikuti indeks: biru di bawah median, hijau-kuning di sekitar "
+                   "dan di atas median, oranye mendekati serta melewati ambang 120%.")
 with kanan:
     with st.container(border=True):
         if s.daerah == SEMUA:

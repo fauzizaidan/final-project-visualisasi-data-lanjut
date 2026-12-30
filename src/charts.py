@@ -9,9 +9,25 @@ from src.style import ABU, BIRU, GELAP, ORANYE, SKALA, terapkan
 
 def _akhir(df): return pd.Timestamp(df["tanggal"].max())
 
-def _batang(df, x, y, terpilih, judul_x, hover, custom, garis=(), label=None, oranye_ambang=False):
+def _warna_indeks(nilai):
+    """Gradasi satu skala untuk semua daerah: biru di bawah median,
+    hijau-kuning mendekati dan melewati median, oranye di atas ambang."""
+    titik = [(60, (29, 78, 216)), (85, (22, 138, 173)), (100, (82, 183, 136)),
+             (112, (244, 162, 97)), (AMBANG, (231, 111, 81)), (140, (194, 65, 12))]
+    nilai = min(max(float(nilai), titik[0][0]), titik[-1][0])
+    for (x0, c0), (x1, c1) in zip(titik, titik[1:]):
+        if nilai <= x1:
+            t = (nilai - x0) / (x1 - x0)
+            rgb = tuple(round(a + t * (b - a)) for a, b in zip(c0, c1))
+            return "#%02x%02x%02x" % rgb
+    return ORANYE
+
+def _batang(df, x, y, terpilih, judul_x, hover, custom, garis=(), label=None,
+            oranye_ambang=False, gradasi_indeks=False):
     fig = px.bar(df, x=x, y=y, orientation="h", labels={x: judul_x, y: ""})
-    warna = [BIRU if n == terpilih else (ORANYE if oranye_ambang and v > AMBANG else ABU)
+    warna = [BIRU if n == terpilih else
+             (_warna_indeks(v) if gradasi_indeks else
+              (ORANYE if oranye_ambang and v > AMBANG else ABU))
              for n, v in zip(df[y], df[x])]
     fig.update_traces(marker=dict(color=warna, line=dict(
         color=[GELAP if n == terpilih else "rgba(0,0,0,0)" for n in df[y]],
@@ -50,7 +66,8 @@ def build_peringkat(harian, state):
         "%{y}<br>Indeks: %{x:,.2f}<br>Harga: Rp%{customdata[1]:,.0f}"
         "<br>Median: Rp%{customdata[2]:,.0f}<br>Jumlah pasar pelapor: %{customdata[3]:,.0f}<extra></extra>",
         kini[["kabkota", "harga", "median", "n_pasar"]].to_numpy(),
-        garis=[(100, "median 100", "top left"), (AMBANG, f"ambang {AMBANG}%", "top right")], oranye_ambang=True)
+        garis=[(100, "median 100", "top left"), (AMBANG, f"ambang {AMBANG}%", "top right")],
+        oranye_ambang=True, gradasi_indeks=True)
     return terapkan(fig, f"{state.komoditas} · {state.kabkota}", akhir)
 
 def build_tren(harian, state):
