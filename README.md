@@ -51,8 +51,9 @@ batang peringkat, nama daerah pada daftar telur P3, atau titik scatter mengganti
 panel tempat seleksi dibuat tidak menyaring dirinya sendiri. Strip kondisi
 aktif selalu terlihat, keadaan awal Cabe Rawit Merah untuk Semua
 kabupaten/kota, komoditas selalu satu pilihan tanpa filter Semua, filter pada
-expander Pilihan di bagian atas dashboard (tertutup secara bawaan, labelnya
-memuat pilihan aktif) atau klik panel memfokuskan pilihan, dan reset kembali ke Cabe
+expander "Pilihan daerah dan komoditas" di bagian atas dashboard (tertutup
+secara bawaan, labelnya tetap sehingga expander tidak menutup sendiri sesudah
+pilihan diganti; pilihan aktif terbaca di strip filter) atau klik panel memfokuskan pilihan, dan reset kembali ke Cabe
 Rawit Merah dan Semua kabupaten/kota, dan state terbaca dari URL. Tiap
 panel berlabel P1 sampai P5 dengan pertanyaan ringkas dan jawaban yang
 terlihat langsung. Ukuran bawaan adalah indeks
@@ -62,10 +63,11 @@ sehingga membuktikan tiga kenaikan median mingguan berturut-turut. Tabel dan
 CSV P5 memuat seluruh kejadian di atas ambang, tanpa pemotongan jumlah baris.
 Warna batang peringkat P2 mengikuti indeks: biru di bawah median 100, hijau di
 sekitar median, kuning-oranye di atas median, oranye kemerahan mendekati dan
-melewati ambang 120%; batang terpilih mempertahankan warnanya dan ditandai
-outline gelap tebal. Panel tersusun P1 dan P3, lalu P2, P4, dan P5. Expander
-"Lihat median empat blok" pada P3 menampilkan median tiap blok dan persen
-kenaikan blok pertama ke blok terakhir tiap daerah.
+melewati ambang 120%; batang terpilih P2 mempertahankan warnanya dan ditandai
+outline gelap tebal, sedangkan batang komoditas terpilih P1 berwarna biru. Panel tersusun P1 dan P3, lalu P2, P4, dan P5. Expander
+"Lihat median empat blok" pada P3 menampilkan median tiap blok dalam Rp ribu
+per kg dan persen kenaikan blok pertama ke blok terakhir tiap daerah, dengan
+nama daerah tetap terlihat saat tabel digeser.
 
 ## Verifikasi
 
@@ -73,7 +75,7 @@ kenaikan blok pertama ke blok terakhir tiap daerah.
 
 ## Uji manual
 
-Buka aplikasi, periksa expander Pilihan tertutup dan jawaban serta tile terlihat dulu, lalu buka Pilihan dan ganti kabupaten/kota dan komoditas. Klik satu batang komoditas, batang Kabupaten Pamekasan pada peringkat P2 (warnanya tetap oranye dengan outline gelap), nama daerah pada daftar telur P3, dan satu titik scatter. Periksa strip kondisi aktif berubah mengikuti tiap klik. Klik nama daerah pada daftar telur, ganti kabupaten/kota lewat Pilihan, lalu klik nama yang sama lagi dan periksa kabupaten/kota itu terpilih kembali. Buka expander "Lihat median empat blok" dan periksa median empat blok tiap daerah. Di HP lebar 390px periksa Pilihan tertutup tidak menutupi apa pun, Pilihan terbuka menggeser panel ke bawah tanpa overlay, tidak ada gulir menyamping, dan jawaban P1-P5 mudah ditemukan. Periksa pesan kosong pada Cabe Merah Keriting di Kabupaten Bangkalan dan Minyak Goreng Curah di Kota Batu. Unduh PNG tiap grafik dari toolbar Plotly dan periksa anotasi sumber, tanggal data, dan kondisi aktif terbaca di dalam gambar. Tekan Reset dan periksa keadaan awal Cabe Rawit Merah dan Semua kabupaten/kota kembali.
+Buka aplikasi, periksa expander "Pilihan daerah dan komoditas" tertutup dan jawaban serta tile terlihat dulu, lalu buka Pilihan dan ganti kabupaten/kota dan komoditas berturut-turut tanpa expander menutup sendiri, lalu Reset dari dalam Pilihan. Klik satu batang komoditas dan periksa batang terpilih berwarna biru, batang Kabupaten Pamekasan pada peringkat P2 (warnanya tetap oranye dengan outline gelap), nama daerah pada daftar telur P3, dan satu titik scatter. Periksa strip kondisi aktif berubah mengikuti tiap klik. Klik nama daerah pada daftar telur, ganti kabupaten/kota lewat Pilihan, lalu klik nama yang sama lagi dan periksa kabupaten/kota itu terpilih kembali. Buka expander "Lihat median empat blok" dan periksa median empat blok tiap daerah. Di HP lebar 390px periksa Pilihan tertutup tidak menutupi apa pun, Pilihan terbuka menggeser panel ke bawah tanpa overlay, tidak ada gulir menyamping, dan jawaban P1-P5 mudah ditemukan. Periksa pesan kosong pada Cabe Merah Keriting di Kabupaten Bangkalan dan Minyak Goreng Curah di Kota Batu. Unduh PNG tiap grafik dari toolbar Plotly dan periksa anotasi sumber, tanggal data, dan kondisi aktif terbaca di dalam gambar. Tekan Reset dan periksa keadaan awal Cabe Rawit Merah dan Semua kabupaten/kota kembali.
 
 ## Memperbarui data
 

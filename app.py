@@ -123,10 +123,10 @@ with st.container(border=True):
     st.info(f"Filter aktif: {s.komoditas} · {s.daerah} · data sampai {tanggal(akhir)}. "
             f"Ukuran bawaan indeks terhadap {median_label} (median = 100). "
             "Keadaan awal Cabe Rawit Merah untuk Semua kabupaten/kota. "
-            "Buka Pilihan di bagian atas dashboard atau klik batang, nama daerah pada daftar telur, atau titik scatter untuk fokus; "
+            "Buka Pilihan daerah dan komoditas di bagian atas dashboard atau klik batang, nama daerah pada daftar telur, atau titik scatter untuk fokus; "
             "Reset kembali ke Cabe Rawit Merah dan Semua kabupaten/kota. Oranye berarti perlu perhatian.")
 
-with st.expander(f"Pilihan · {s.komoditas} · {s.daerah}", expanded=False):
+with st.expander("Pilihan daerah dan komoditas", expanded=False):
     kolom_pilihan = st.columns([2, 2, 1])
     with kolom_pilihan[0]: st.selectbox("Kabupaten/kota", daftar_daerah, key="daerah")
     with kolom_pilihan[1]: st.selectbox("Komoditas", daftar_komoditas, key="komoditas")
@@ -163,7 +163,8 @@ with kiri:
         st.subheader(f"P1 · {teratas['komoditas']} naik terbesar: {persen(teratas['persen'])} dalam 30 hari")
         st.caption("P1 Ikhtisar: komoditas apa yang kenaikan harga provinsi resminya terbesar "
                    f"dibanding 30 hari sebelumnya? Jawaban: {teratas['komoditas']} {persen(teratas['persen'])}, "
-                   f"dari {rupiah(teratas['sebelum'])} menjadi {rupiah(teratas['kini'])}.")
+                   f"dari {rupiah(teratas['sebelum'])} menjadi {rupiah(teratas['kini'])}. "
+                   "Batang biru adalah komoditas terpilih; oranye berarti perlu perhatian.")
         grafik_pilih(charts.build_p1(prov, state), "g_komoditas", "komoditas",
                      f"perubahan_30_hari_{s.komoditas.replace(' ', '_')}")
 with kanan:
@@ -171,7 +172,7 @@ with kanan:
         st.subheader(f"P3 · {len(daerah_naik)} kabupaten/kota: {TELUR} naik berturut-turut")
         st.caption("P3 Tren: kabupaten/kota mana saja yang median mingguan harga telur ayam rasnya "
                    f"naik tiga minggu berturut-turut? Jawaban: {len(daerah_naik)} kabupaten/kota pada daftar ini.")
-        with st.container(height=372):
+        with st.container(height=300):
             for nama in daerah_naik:
                 tanda = "● " if nama == s.daerah else ""
                 st.button(f"{tanda}{nama}", key=f"p3_{nama}", use_container_width=True,
@@ -187,11 +188,15 @@ with kanan:
                                           columns=list(range(JUMLAH_MINGGU - 1, -1, -1)))
         bukti = pd.DataFrame({"Kabupaten/kota": daerah_naik})
         for i, kolom_blok in enumerate(median_blok.columns, 1):
-            bukti[f"Blok {i} (Rp)"] = [desimal(v, 0) for v in median_blok[kolom_blok]]
-        bukti["Kenaikan blok 1 ke 4"] = [persen((median_blok.iloc[i, -1] / median_blok.iloc[i, 0] - 1) * 100)
-                                         for i in range(len(daerah_naik))]
+            bukti[f"Blok {i}"] = [desimal(v / 1000, 1) for v in median_blok[kolom_blok]]
+        bukti["Naik 1 ke 4"] = [persen((median_blok.iloc[i, -1] / median_blok.iloc[i, 0] - 1) * 100)
+                                for i in range(len(daerah_naik))]
         with st.expander("Lihat median empat blok"):
-            st.dataframe(bukti, hide_index=True)
+            st.caption("Median harga tiap blok dalam Rp ribu per kg; nama daerah tetap terlihat saat tabel digeser.")
+            st.dataframe(bukti, hide_index=True, use_container_width=True,
+                column_config={"Kabupaten/kota": st.column_config.TextColumn(pinned=True, width="medium"),
+                               **{f"Blok {i}": st.column_config.TextColumn(width="small") for i in range(1, 5)},
+                               "Naik 1 ke 4": st.column_config.TextColumn(width="small")})
 
 st.caption("P2 PERBANDINGAN DAN TREN HARGA")
 kiri, kanan = st.columns([1, 2])

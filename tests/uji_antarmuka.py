@@ -81,8 +81,8 @@ def main():
     assert at.session_state["komoditas"] == "Cabe Rawit Merah"
     assert "Semua" not in at.selectbox[1].options  # komoditas tanpa filter Semua
     assert len(at.selectbox) == 2  # Pilihan di area utama, tanpa sidebar
-    assert any("Pilihan · Cabe Rawit Merah · Semua" in e.label for e in at.expander), \
-        [e.label for e in at.expander]
+    assert any(e.label == "Pilihan daerah dan komoditas" for e in at.expander), \
+        [e.label for e in at.expander]  # label tetap: expander tidak menutup sendiri
     assert "sidebar" not in (ROOT / "app.py").read_text(encoding="utf-8").lower()
     # Klik nama daerah P3 memilih daerah itu.
     tombol_p3 = [b for b in at.button if b.label.endswith("Kabupaten Kediri")]
@@ -119,6 +119,18 @@ def main():
     scatter = json.loads(grafik[7].proto.spec)["data"][0]
     assert len(scatter["x"]) == 29, len(scatter["x"])  # 37 titik, 29 posisi unik
 
+    # Batang terpilih P1 berwarna biru dan berbeda dari batang lain.
+    p1 = json.loads(at.get("plotly_chart")[4].proto.spec)["data"][0]
+    i1 = list(p1["y"]).index("Cabe Rawit Merah")
+    assert p1["marker"]["color"][i1] == "#16697a", p1["marker"]["color"][i1]
+    assert p1["marker"]["line"]["width"][i1] == 3
+    # Anotasi P2 dan sumber terbaca: label garis ada, sumber dua baris.
+    spec_p2 = json.loads(at.get("plotly_chart")[5].proto.spec)
+    teks_anotasi = [a.get("text", "") for a in spec_p2["layout"].get("annotations", [])]
+    assert "median 100" in teks_anotasi and "ambang 120%" in teks_anotasi, teks_anotasi
+    assert any("<br>" in a and "Sumber:" in a for a in teks_anotasi), teks_anotasi
+    assert spec_p2["layout"]["xaxis"]["range"][0] == 0
+    assert spec_p2["layout"]["xaxis"]["range"][1] >= 146
     # Batang terpilih mempertahankan warna gradasi, ditandai outline gelap tebal.
     at_pamekasan = jalankan("Kabupaten Pamekasan", "Cabe Rawit Merah")
     peringkat = json.loads(at_pamekasan.get("plotly_chart")[5].proto.spec)["data"][0]

@@ -23,10 +23,11 @@ def _warna_indeks(nilai):
     return ORANYE
 
 def _batang(df, x, y, terpilih, judul_x, hover, custom, garis=(), label=None,
-            oranye_ambang=False, gradasi_indeks=False):
+            oranye_ambang=False, gradasi_indeks=False, warna_terpilih=None):
     fig = px.bar(df, x=x, y=y, orientation="h", labels={x: judul_x, y: ""})
     # Batang terpilih mempertahankan warna nilainya; pilihan ditandai outline.
-    warna = [(_warna_indeks(v) if gradasi_indeks else
+    warna = [(warna_terpilih if warna_terpilih and n == terpilih else
+              _warna_indeks(v) if gradasi_indeks else
               (ORANYE if oranye_ambang and v > AMBANG else ABU))
              for n, v in zip(df[y], df[x])]
     fig.update_traces(marker=dict(color=warna, line=dict(
@@ -37,9 +38,11 @@ def _batang(df, x, y, terpilih, judul_x, hover, custom, garis=(), label=None,
         fig.update_traces(text=label, textposition="outside", cliponaxis=False)
         lo, hi = min(0, df[x].min()), max(0, df[x].max()); r = max(hi-lo, 1)
         fig.update_xaxes(range=[lo-r*0.12, hi+r*0.18])
-    for nilai, teks, posisi in garis:
+    for nilai, teks, posisi, *geser in garis:
         fig.add_vline(x=nilai, line_dash="dash", line_color="#8a8f94",
                       annotation_text=teks, annotation_position=posisi,
+                      annotation_yshift=geser[0] if geser else 0,
+                      annotation_xanchor="right",
                       annotation_font=dict(size=11, color="#334155"),
                       annotation_bgcolor="rgba(255,255,255,0.88)",
                       annotation_borderpad=2)
@@ -54,7 +57,8 @@ def build_p1(prov, state):
         "%{y}<br>Perubahan: %{x:+,.2f}%<br>Harga 30 hari lalu: Rp%{customdata[0]:,.0f}"
         "<br>Harga kini: Rp%{customdata[1]:,.0f}<extra></extra>",
         naik[["sebelum", "kini"]].to_numpy(), garis=[(0, "0%", "bottom left")],
-        label=[persen(v) for v in naik["persen"]])
+        label=[persen(v) for v in naik["persen"]], warna_terpilih=BIRU)
+    fig.update_layout(height=380)
     return terapkan(fig, f"komoditas terpilih {state.komoditas}", _akhir(prov))
 
 def build_peringkat(harian, state):
@@ -66,9 +70,10 @@ def build_peringkat(harian, state):
         "%{y}<br>Indeks: %{x:,.2f}<br>Harga: Rp%{customdata[1]:,.0f}"
         "<br>Median: Rp%{customdata[2]:,.0f}<br>Jumlah pasar pelapor: %{customdata[3]:,.0f}<extra></extra>",
         kini[["kabkota", "harga", "median", "n_pasar"]].to_numpy(),
-        garis=[(100, "median 100", "bottom left"), (AMBANG, f"ambang {AMBANG}%", "bottom right")],
+        garis=[(100, "median 100", "bottom right"), (AMBANG, f"ambang {AMBANG}%", "bottom right", -20)],
         label=[f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") if n == state.kabkota else "" for n, v in zip(kini["kabkota"], kini["indeks"])],
         oranye_ambang=True, gradasi_indeks=True)
+    fig.update_xaxes(range=[0, max(AMBANG * 1.22, kini["indeks"].max() * 1.18)])
     return terapkan(fig, f"{state.komoditas} · {state.kabkota}", akhir)
 
 def build_tren(harian, state):
