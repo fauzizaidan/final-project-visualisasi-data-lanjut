@@ -25,13 +25,13 @@ def _warna_indeks(nilai):
 def _batang(df, x, y, terpilih, judul_x, hover, custom, garis=(), label=None,
             oranye_ambang=False, gradasi_indeks=False):
     fig = px.bar(df, x=x, y=y, orientation="h", labels={x: judul_x, y: ""})
-    warna = [BIRU if n == terpilih else
-             (_warna_indeks(v) if gradasi_indeks else
+    # Batang terpilih mempertahankan warna nilainya; pilihan ditandai outline.
+    warna = [(_warna_indeks(v) if gradasi_indeks else
               (ORANYE if oranye_ambang and v > AMBANG else ABU))
              for n, v in zip(df[y], df[x])]
     fig.update_traces(marker=dict(color=warna, line=dict(
         color=[GELAP if n == terpilih else "rgba(0,0,0,0)" for n in df[y]],
-        width=[2 if n == terpilih else 0 for n in df[y]])),
+        width=[3 if n == terpilih else 0 for n in df[y]])),
         customdata=custom, hovertemplate=hover)
     if label is not None:
         fig.update_traces(text=label, textposition="outside", cliponaxis=False)
@@ -66,7 +66,8 @@ def build_peringkat(harian, state):
         "%{y}<br>Indeks: %{x:,.2f}<br>Harga: Rp%{customdata[1]:,.0f}"
         "<br>Median: Rp%{customdata[2]:,.0f}<br>Jumlah pasar pelapor: %{customdata[3]:,.0f}<extra></extra>",
         kini[["kabkota", "harga", "median", "n_pasar"]].to_numpy(),
-        garis=[(100, "median 100", "top left"), (AMBANG, f"ambang {AMBANG}%", "top right")],
+        garis=[(100, "median 100", "bottom left"), (AMBANG, f"ambang {AMBANG}%", "bottom right")],
+        label=[f"{v:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".") if n == state.kabkota else "" for n, v in zip(kini["kabkota"], kini["indeks"])],
         oranye_ambang=True, gradasi_indeks=True)
     return terapkan(fig, f"{state.komoditas} · {state.kabkota}", akhir)
 

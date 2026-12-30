@@ -10,8 +10,7 @@ from src.konten import BERAS, DEFINISI, METODE, MINYAK, TELUR
 from src.state import AWAL_KABKOTA, AWAL_KOMODITAS, State
 from src.style import BIRU, ORANYE, config_png
 
-st.set_page_config(page_title="Harga Bahan Pokok Jawa Timur", layout="wide",
-                   initial_sidebar_state="auto")
+st.set_page_config(page_title="Harga Bahan Pokok Jawa Timur", layout="wide")
 st.markdown("""<style>
 /* Tema terang dikunci juga di .streamlit/config.toml. Warna teks eksplisit
    mencegah teks putih tema gelap tampil di latar terang. */
@@ -28,13 +27,9 @@ h3{font-size:1rem!important} [data-testid="stCaptionContainer"]{font-size:.86rem
 [data-testid="stVerticalBlockBorderWrapper"]{background:transparent!important;color:#0f172a;border:none!important;border-radius:14px!important;box-shadow:none!important;padding:0!important}
 [data-testid="stVerticalBlockBorderWrapper"]>div{background:#ffffff;border:1px solid #dbe3ea;border-radius:14px!important;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.06);padding:.35rem .55rem}
 [data-testid="stExpander"] details{background:#ffffff;border:1px solid #dbe3ea;border-radius:14px!important;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,.06)}
-[data-testid="stExpander"] summary{border-radius:14px!important}
+[data-testid="stExpander"] summary{border-radius:14px!important;min-height:44px}
+.stButton button{min-height:44px}
 [data-testid="stAlert"]{border-radius:14px!important;overflow:hidden}
-[data-testid="stSidebar"] [data-testid="stVerticalBlockBorderWrapper"]{border-radius:14px!important}
-[data-testid="stSidebar"]{background:#ffffff;color:#0f172a}
-[data-testid="stSidebar"] h1,[data-testid="stSidebar"] h2,[data-testid="stSidebar"] h3,
-[data-testid="stSidebar"] p,[data-testid="stSidebar"] span,[data-testid="stSidebar"] label{color:#0f172a}
-[data-testid="stSidebar"] [data-testid="stCaptionContainer"] p{color:#334155}
 [data-baseweb="select"]>div{background:#ffffff;color:#0f172a;border-color:#64748b}
 [data-baseweb="select"] span{color:#0f172a}
 .stButton button{background:#ffffff;color:#0f172a;border:1px solid #64748b}
@@ -52,9 +47,7 @@ button[data-baseweb="tab"][aria-selected="true"]{color:#0b3b47}
  [data-testid="stHorizontalBlock"]>[data-testid="stColumn"]{flex:1 1 100%!important;min-width:0!important;width:100%!important}
  /* Empat tile menjadi dua kali dua, bukan empat baris panjang. */
  [data-testid="stHorizontalBlock"]:has(> [data-testid="stColumn"]:nth-child(4):last-child)>[data-testid="stColumn"]{flex:1 1 calc(50% - .65rem)!important;width:calc(50% - .65rem)!important}
- [data-testid="stSidebar"]{min-width:240px!important;max-width:82vw!important}
- [data-testid="stSidebar"]>div:first-child{width:min(300px,82vw)!important}
- [data-testid="stDataFrame"],[data-testid="stTable"]{overflow-x:auto!important;max-width:100%!important}
+   [data-testid="stDataFrame"],[data-testid="stTable"]{overflow-x:auto!important;max-width:100%!important}
  [data-testid="stPlotlyChart"]{max-width:100%!important;overflow:hidden}
  .modebar{transform:scale(.82);transform-origin:top right}
 }
@@ -95,6 +88,7 @@ def pilih_titik(kunci_grafik):
 def pilih_baris(kunci_tabel, daftar):
     baris = s[kunci_tabel].selection.rows
     if baris: s.daerah = daftar[baris[0]]
+def pilih_daerah(nama): s.daerah = nama
 def reset():
     s.daerah, s.komoditas = AWAL_KABKOTA, AWAL_KOMODITAS; s.versi += 1
 def kosong(penyebab, saran): st.warning(f"{penyebab} {saran}")
@@ -109,12 +103,6 @@ def tile(label, nilai, pembanding, seri, warna=BIRU):
         st.plotly_chart(charts.build_sparkline(seri, warna), use_container_width=True,
                         config=config_png("tile_" + label.lower().replace(" ", "_")))
 
-with st.sidebar:
-    st.subheader("Pilihan")
-    st.caption(f"Filter aktif: {s.komoditas} · {s.daerah}")
-    st.selectbox("Kabupaten/kota", daftar_daerah, key="daerah")
-    st.selectbox("Komoditas", daftar_komoditas, key="komoditas")
-    st.button("Reset ke keadaan awal", on_click=reset)
 st.query_params.update(daerah=s.daerah, komoditas=s.komoditas)
 state = State(s.komoditas, s.daerah, harian["tanggal"].min(), akhir)
 data_k = indeks(harian, s.komoditas)
@@ -135,8 +123,16 @@ with st.container(border=True):
     st.info(f"Filter aktif: {s.komoditas} · {s.daerah} · data sampai {tanggal(akhir)}. "
             f"Ukuran bawaan indeks terhadap {median_label} (median = 100). "
             "Keadaan awal Cabe Rawit Merah untuk Semua kabupaten/kota. "
-            "Pilih kabupaten/kota pada sidebar atau klik batang, baris telur, atau titik scatter untuk fokus; "
+            "Buka Pilihan di bagian atas dashboard atau klik batang, nama daerah pada daftar telur, atau titik scatter untuk fokus; "
             "Reset kembali ke Cabe Rawit Merah dan Semua kabupaten/kota. Oranye berarti perlu perhatian.")
+
+with st.expander(f"Pilihan · {s.komoditas} · {s.daerah}", expanded=False):
+    kolom_pilihan = st.columns([2, 2, 1])
+    with kolom_pilihan[0]: st.selectbox("Kabupaten/kota", daftar_daerah, key="daerah")
+    with kolom_pilihan[1]: st.selectbox("Komoditas", daftar_komoditas, key="komoditas")
+    with kolom_pilihan[2]:
+        st.caption("Keadaan awal")
+        st.button("Reset ke keadaan awal", on_click=reset, use_container_width=True)
 
 # Tile berpembanding dan sparkline (K3), bukan angka telanjang.
 prov_teratas = prov[prov["komoditas"] == teratas["komoditas"]].tail(30)["harga"]
@@ -175,13 +171,27 @@ with kanan:
         st.subheader(f"P3 · {len(daerah_naik)} kabupaten/kota: {TELUR} naik berturut-turut")
         st.caption("P3 Tren: kabupaten/kota mana saja yang median mingguan harga telur ayam rasnya "
                    f"naik tiga minggu berturut-turut? Jawaban: {len(daerah_naik)} kabupaten/kota pada daftar ini.")
-        kunci_telur = f"g_telur_{s.versi}_{s.daerah}"
-        st.dataframe(pd.DataFrame({"Kabupaten/kota": daerah_naik}), hide_index=True, height=372,
-            on_select=lambda: pilih_baris(kunci_telur, daerah_naik),
-            selection_mode="single-row", key=kunci_telur)
+        with st.container(height=372):
+            for nama in daerah_naik:
+                tanda = "● " if nama == s.daerah else ""
+                st.button(f"{tanda}{nama}", key=f"p3_{nama}", use_container_width=True,
+                          on_click=pilih_daerah, args=(nama,))
         mulai_blok = akhir - pd.DateOffset(days=7 * JUMLAH_MINGGU - 1)
         st.caption(f"Median mingguan naik dari blok ke blok, {JUMLAH_MINGGU} blok tujuh hari, "
-                   f"{tanggal(mulai_blok)} sampai {tanggal(akhir)}. Klik satu kabupaten/kota.")
+                   f"{tanggal(mulai_blok)} sampai {tanggal(akhir)}. Klik nama kabupaten/kota.")
+        telur = harian[harian["komoditas"] == TELUR].copy()
+        telur["blok"] = (akhir - telur["tanggal"]).dt.days // 7
+        median_blok = telur[telur["blok"] < JUMLAH_MINGGU].pivot_table(
+            index="kabkota", columns="blok", values="harga", aggfunc="median")
+        median_blok = median_blok.reindex(index=daerah_naik,
+                                          columns=list(range(JUMLAH_MINGGU - 1, -1, -1)))
+        bukti = pd.DataFrame({"Kabupaten/kota": daerah_naik})
+        for i, kolom_blok in enumerate(median_blok.columns, 1):
+            bukti[f"Blok {i} (Rp)"] = [desimal(v, 0) for v in median_blok[kolom_blok]]
+        bukti["Kenaikan blok 1 ke 4"] = [persen((median_blok.iloc[i, -1] / median_blok.iloc[i, 0] - 1) * 100)
+                                         for i in range(len(daerah_naik))]
+        with st.expander("Lihat median empat blok"):
+            st.dataframe(bukti, hide_index=True)
 
 st.caption("P2 PERBANDINGAN DAN TREN HARGA")
 kiri, kanan = st.columns([1, 2])
@@ -200,15 +210,16 @@ with kiri:
                        f"terhadap {median_label} {rupiah(b2['median'])}.")
         if kini.empty:
             kosong(f"Tidak ada data {s.komoditas} pada tanggal terakhir {tanggal(akhir)}.",
-                   "Pilih komoditas lain pada sidebar.")
+                   "Pilih komoditas lain pada Pilihan di bagian atas dashboard.")
         else:
             with st.container(height=596):
                 fig_rank = charts.build_peringkat(harian, state)
                 grafik_pilih(fig_rank, "g_daerah", "daerah",
                     f"peringkat_{s.komoditas.replace(' ', '_')}_{s.daerah.replace(' ', '_')}")
         st.caption(f"{len(kini)} dari {len(daftar_daerah) - 1} kabupaten/kota punya data pada tanggal ini. "
-                   "Warna batang mengikuti indeks: biru di bawah median, hijau-kuning di sekitar "
-                   "dan di atas median, oranye mendekati serta melewati ambang 120%.")
+                   "Warna batang mengikuti indeks: biru di bawah median 100, hijau di sekitar median, "
+                   "kuning-oranye di atas median, oranye kemerahan mendekati dan melewati ambang 120%. "
+                   "Batang terpilih mempertahankan warnanya dan ditandai outline gelap tebal.")
 with kanan:
     with st.container(border=True):
         if s.daerah == SEMUA:
@@ -221,11 +232,11 @@ with kanan:
                 config=config_png(f"tren_semua_daerah_{s.komoditas.replace(' ', '_')}"))
         elif milik.empty:
             kosong(f"{s.komoditas} tidak tercatat di {s.daerah}.",
-                   "Pilih kabupaten/kota atau komoditas lain pada sidebar.")
+                   "Pilih kabupaten/kota atau komoditas lain pada Pilihan di bagian atas dashboard.")
         else:
             if hari_ini.empty:
                 kosong(f"Tidak ada data {s.komoditas} di {s.daerah} pada tanggal terakhir {tanggal(akhir)}.",
-                       "Pilih kabupaten/kota atau komoditas lain pada sidebar.")
+                       "Pilih kabupaten/kota atau komoditas lain pada Pilihan di bagian atas dashboard.")
             else:
                 b = hari_ini.iloc[0]
                 st.subheader(f"{rupiah(b['harga'])} · {persen(b['indeks'] - 100)} dari median {rupiah(b['median'])}")
@@ -233,34 +244,7 @@ with kanan:
             st.plotly_chart(charts.build_tren(harian, state), use_container_width=True,
                 config=config_png(f"tren_{s.komoditas.replace(' ', '_')}_{s.daerah.replace(' ', '_')}"))
 
-# P5 dan P4 ditampilkan langsung agar jawabannya terlihat tanpa klik.
-with st.container(border=True):
-    st.subheader(f"P5 · {len(rinci)} kejadian {s.komoditas} di atas {AMBANG}% {median_label}")
-    if s.daerah == SEMUA:
-        st.caption("P5 Rincian: tanggal apa saja harga melewati 120% median dalam 30 hari terakhir? "
-                   f"Jawaban ringkas Semua daerah: {len(rinci)} kejadian"
-                   + (f", indeks tertinggi {desimal(rinci.iloc[0]['indeks'])} di "
-                      f"{rinci.iloc[0]['kabkota']} pada {tanggal(rinci.iloc[0]['tanggal'])}. "
-                      "Pilih satu kabupaten/kota untuk tanggal rincinya." if not rinci.empty else "."))
-    else:
-        st.caption("P5 Rincian: tanggal apa saja harga kabupaten/kota terpilih melewati 120% median "
-                   f"dalam 30 hari terakhir? Jawaban: {len(rinci)} tanggal pada tabel ini.")
-    if rinci.empty:
-        kosong(f"Tidak ada tanggal {s.komoditas} di {s.daerah} di atas ambang {AMBANG}% "
-               f"{median_label} pada 30 hari terakhir.",
-               "Pilih kabupaten/kota atau komoditas lain pada sidebar.")
-    else:
-        tampil = rinci
-        tabel = pd.DataFrame({"Tanggal": [tanggal(t) for t in tampil["tanggal"]],
-            "Komoditas": list(tampil["komoditas"]),
-            "Kabupaten/kota": list(tampil["kabkota"]),
-            "Harga (Rp)": [desimal(v, 0) for v in tampil["harga"]],
-            "Median (Rp)": [desimal(v, 0) for v in tampil["median"]],
-            "Indeks": [desimal(v) for v in tampil["indeks"]]})
-        st.dataframe(tabel, hide_index=True, height=392)
-        st.download_button("Unduh CSV rincian ini", tabel.to_csv(index=False),
-            f"{s.daerah.replace(' ', '_')}_{s.komoditas.replace(' ', '_')}_di_atas_{AMBANG}persen.csv",
-            "text/csv")
+# P4 lalu P5 ditampilkan langsung agar jawabannya terlihat tanpa klik.
 with st.container(border=True):
     st.subheader(f"P4 · {BERAS} dan {MINYAK} pada {tanggal(akhir)}")
     silang, kurang, tabel_dua = dua_komoditas(harian, BERAS, MINYAK)
@@ -287,5 +271,32 @@ with st.container(border=True):
         st.caption(f"Jumlah kabupaten/kota per kelompok; persen dari jumlah tiap baris. "
                    f"Kabupaten/kota lengkap: {total}. Data tidak lengkap: {kurang}.")
 
+with st.container(border=True):
+    st.subheader(f"P5 · {len(rinci)} kejadian {s.komoditas} di atas {AMBANG}% {median_label}")
+    if s.daerah == SEMUA:
+        st.caption("P5 Rincian: tanggal apa saja harga melewati 120% median dalam 30 hari terakhir? "
+                   f"Jawaban ringkas Semua daerah: {len(rinci)} kejadian"
+                   + (f", indeks tertinggi {desimal(rinci.iloc[0]['indeks'])} di "
+                      f"{rinci.iloc[0]['kabkota']} pada {tanggal(rinci.iloc[0]['tanggal'])}. "
+                      "Pilih satu kabupaten/kota untuk tanggal rincinya." if not rinci.empty else "."))
+    else:
+        st.caption("P5 Rincian: tanggal apa saja harga kabupaten/kota terpilih melewati 120% median "
+                   f"dalam 30 hari terakhir? Jawaban: {len(rinci)} tanggal pada tabel ini.")
+    if rinci.empty:
+        kosong(f"Tidak ada tanggal {s.komoditas} di {s.daerah} di atas ambang {AMBANG}% "
+               f"{median_label} pada 30 hari terakhir.",
+               "Pilih kabupaten/kota atau komoditas lain pada Pilihan di bagian atas dashboard.")
+    else:
+        tampil = rinci
+        tabel = pd.DataFrame({"Tanggal": [tanggal(t) for t in tampil["tanggal"]],
+            "Komoditas": list(tampil["komoditas"]),
+            "Kabupaten/kota": list(tampil["kabkota"]),
+            "Harga (Rp)": [desimal(v, 0) for v in tampil["harga"]],
+            "Median (Rp)": [desimal(v, 0) for v in tampil["median"]],
+            "Indeks": [desimal(v) for v in tampil["indeks"]]})
+        st.dataframe(tabel, hide_index=True, height=392)
+        st.download_button("Unduh CSV rincian ini", tabel.to_csv(index=False),
+            f"{s.daerah.replace(' ', '_')}_{s.komoditas.replace(' ', '_')}_di_atas_{AMBANG}persen.csv",
+            "text/csv")
 with st.expander("Sumber dan metode"):
     st.markdown(METODE + " " + DEFINISI)

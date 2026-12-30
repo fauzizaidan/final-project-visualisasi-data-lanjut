@@ -47,7 +47,7 @@ def uji_callback():
     pohon = ast.parse((ROOT / "app.py").read_text(encoding="utf-8"))
     fungsi = [n for n in pohon.body if isinstance(n, ast.FunctionDef)
               and n.name in {"pilih_batang", "pilih_titik", "pilih_baris"}]
-    assert len(fungsi) == 3
+    assert len(fungsi) == 3  # pilih_batang, pilih_titik, pilih_baris
 
     class State(dict):
         __getattr__ = dict.__getitem__
@@ -80,6 +80,16 @@ def main():
     assert at.session_state["daerah"] == "Semua"
     assert at.session_state["komoditas"] == "Cabe Rawit Merah"
     assert "Semua" not in at.selectbox[1].options  # komoditas tanpa filter Semua
+    assert len(at.selectbox) == 2  # Pilihan di area utama, tanpa sidebar
+    assert any("Pilihan · Cabe Rawit Merah · Semua" in e.label for e in at.expander), \
+        [e.label for e in at.expander]
+    assert "sidebar" not in (ROOT / "app.py").read_text(encoding="utf-8").lower()
+    # Klik nama daerah P3 memilih daerah itu.
+    tombol_p3 = [b for b in at.button if b.label.endswith("Kabupaten Kediri")]
+    assert tombol_p3, [b.label for b in at.button]
+    tombol_p3[0].click().run(timeout=60)
+    assert at.session_state["daerah"] == "Kabupaten Kediri"
+    at = jalankan()
     # Jawaban P1-P5 terlihat langsung pada keadaan awal, tanpa klik.
     teks = " ".join([e.value for e in at.caption] + [e.value for e in at.subheader])
     for wajib in ["P1 Ikhtisar", "Cabe Merah Keriting", "+37,07%",
@@ -109,10 +119,22 @@ def main():
     scatter = json.loads(grafik[7].proto.spec)["data"][0]
     assert len(scatter["x"]) == 29, len(scatter["x"])  # 37 titik, 29 posisi unik
 
+    # Batang terpilih mempertahankan warna gradasi, ditandai outline gelap tebal.
+    at_pamekasan = jalankan("Kabupaten Pamekasan", "Cabe Rawit Merah")
+    peringkat = json.loads(at_pamekasan.get("plotly_chart")[5].proto.spec)["data"][0]
+    i = list(peringkat["y"]).index("Kabupaten Pamekasan")
+    assert peringkat["x"][i] > 117 and peringkat["x"][i] < 118, peringkat["x"][i]
+    assert peringkat["marker"]["color"][i] != "#16697a", peringkat["marker"]["color"][i]
+    assert peringkat["marker"]["line"]["width"][i] == 3
+    # Urutan panel P4 sebelum P5 pada teks subheader.
+    sub = [e.value for e in at_pamekasan.subheader]
+    assert next(i for i, v in enumerate(sub) if v.startswith("P4")) < \
+        next(i for i, v in enumerate(sub) if v.startswith("P5")), sub
+
     # P5: Surabaya kosong, Lumajang enam baris.
     at_sby = jalankan("Kota Surabaya", "Cabe Rawit Merah")
     assert any("di atas ambang 120%" in w for w in peringatan(at_sby)), peringatan(at_sby)
-    assert [len(d.value) for d in at_sby.dataframe] == [14]
+    assert [len(d.value) for d in at_sby.dataframe] == [14]  # bukti P3; P5 kosong
     at_lum = jalankan("Kabupaten Lumajang", "Cabe Rawit Merah")
     assert [len(d.value) for d in at_lum.dataframe] == [14, 6]
 
