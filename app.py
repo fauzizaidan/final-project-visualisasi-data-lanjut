@@ -141,17 +141,19 @@ seri_daerah = (milik.groupby("tanggal")["harga"].median().tail(30)
 telur_seri = (harian[harian["komoditas"] == TELUR].groupby("tanggal")["harga"].median().tail(21))
 p5_seri = (milik[milik["tanggal"] >= akhir - pd.DateOffset(days=29)]
            .groupby("tanggal")["indeks"].max())
-nilai_p2 = (f"{n_daerah} kabupaten/kota" if s.daerah == SEMUA else
+nilai_p2 = ((f"Indeks tertinggi {desimal(kini.iloc[0]['indeks'])}" if not kini.empty else "Tidak tercatat")
+            if s.daerah == SEMUA else
             f"{rupiah(hari_ini.iloc[0]['harga'])} · {persen(hari_ini.iloc[0]['indeks']-100)}"
             if not hari_ini.empty else "Tidak tercatat")
-pembanding_p2 = (f"{s.komoditas}, pilih kabupaten/kota untuk rincian" if s.daerah == SEMUA else
+pembanding_p2 = ((f"{kini.iloc[0]['kabkota']}, median {n_daerah} kabupaten/kota = 100"
+                  if not kini.empty else s.komoditas) if s.daerah == SEMUA else
                  f"terhadap median {rupiah(hari_ini.iloc[0]['median'])} · {s.daerah}"
                  if not hari_ini.empty else f"di {s.daerah} pada {tanggal(akhir)}")
 kolom = st.columns(4)
 with kolom[0]: tile("P1 kenaikan terbesar 30 hari", f"{teratas['komoditas']} {persen(teratas['persen'])}",
                     f"{rupiah(teratas['sebelum'])} menjadi {rupiah(teratas['kini'])}", prov_teratas, ORANYE)
 with kolom[1]: tile("P2 posisi kabupaten/kota terpilih", nilai_p2, pembanding_p2, seri_daerah)
-with kolom[2]: tile("P3 telur naik berturut-turut", f"{len(daerah_naik)} kabupaten/kota",
+with kolom[2]: tile("P3 telur naik berturut-turut", f"{len(daerah_naik)} dari {len(daftar_daerah) - 1} daerah",
                     "median mingguan, empat blok tujuh hari", telur_seri)
 with kolom[3]: tile("P5 kejadian di atas ambang", f"{len(rinci)} kejadian",
                     f"di atas {AMBANG}% {median_label}, 30 hari terakhir", p5_seri, ORANYE)
